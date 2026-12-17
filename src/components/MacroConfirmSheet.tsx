@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { calculateKcal, calculateMealMacros, round, totalsToPer100g } from "../core/macroCalculator";
 import { parseDecimal } from "../core/numberFormat";
@@ -75,17 +75,22 @@ const sectionItems = SECTIONS.map((s) => ({ label: s, value: s }));
 
 export const MacroConfirmSheet = ({
   visible,
-  draft,
+  draft: draftProp,
   items,
   warning,
   onClose,
   onConfirm,
   onRefine,
   onDelete,
-  editingMealId,
+  editingMealId: editingIdProp,
   favorite = false,
   onToggleFavorite,
 }: MacroConfirmSheetProps) => {
+  // Keep the last draft so the sheet can play its close animation after the parent clears it.
+  const last = useRef<{ draft: MealDraft | null; editingId?: string }>({ draft: null });
+  if (draftProp) last.current = { draft: draftProp, editingId: editingIdProp };
+  const draft = last.current.draft;
+  const editingMealId = last.current.editingId;
   const isEditing = Boolean(editingMealId);
   const itemsMode = items !== undefined;
   const quickMode = !itemsMode && draft?.source === "quick";
@@ -103,16 +108,17 @@ export const MacroConfirmSheet = ({
   // Reset whenever a new draft arrives (parents memoize it, so a re-render
   // does not wipe what the user typed).
   useEffect(() => {
-    setName(draft?.name ?? "");
-    setWeight(String(round(draft?.weightG ?? 100)));
-    setKcalText(draft ? String(round(calculateMealMacros(draft, draft.weightG).kcal)) : "");
+    if (!draftProp) return; // closing: keep the content on screen
+    setName(draftProp.name ?? "");
+    setWeight(String(round(draftProp.weightG ?? 100)));
+    setKcalText(String(round(calculateMealMacros(draftProp, draftProp.weightG).kcal)));
     setEditItems(items ? items.map(toEditItem) : []);
-    setSection(isSection(draft?.section) ? draft.section : getSectionByTime());
+    setSection(isSection(draftProp.section) ? draftProp.section : getSectionByTime());
     setBusy(null);
     setError(null);
     setRefineOpen(false);
     setRefineText("");
-  }, [draft, items]);
+  }, [draftProp, items]);
 
   const macros = useMemo(() => {
     if (!draft) return null;

@@ -26,7 +26,7 @@ import { Icon } from "./Icon";
 
 // Near-critically damped — smooth, no bounce, still snappy
 const OPEN  = { damping: 30, stiffness: 200, mass: 1.0 };
-const CLOSE = { damping: 36, stiffness: 220, mass: 1.0 };
+const CLOSE_MS = 240;
 
 type SheetProps = {
   visible: boolean;
@@ -57,8 +57,9 @@ export const Sheet = ({ visible, onClose, title, children, height = "88%" }: She
       }
       setMounted(true);
     } else if (mounted) {
-      translateY.value = withSpring(screenH, CLOSE);
-      bdOpacity.value = withTiming(0, { duration: 220, easing: Easing.out(Easing.quad) }, () => {
+      // Slide and fade share one duration; unmount when the slide ends.
+      bdOpacity.value = withTiming(0, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) });
+      translateY.value = withTiming(screenH, { duration: CLOSE_MS, easing: Easing.in(Easing.cubic) }, () => {
         runOnJS(finishClose)();
       });
     }

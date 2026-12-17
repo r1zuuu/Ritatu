@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "../../components/Button";
 import { FavoriteButton } from "../../components/FavoriteButton";
@@ -38,17 +38,21 @@ type Props = {
   onToggleFavorite: (food: FoodItem, amount: number) => void;
 };
 
-export const FoodDetailSheet = ({ visible, food, section, lastAmounts, favorite, onClose, onAdd, onToggleFavorite }: Props) => {
+export const FoodDetailSheet = ({ visible, food: foodProp, section, lastAmounts, favorite, onClose, onAdd, onToggleFavorite }: Props) => {
   const [amountInput, setAmountInput] = useState("100");
   const [saving, setSaving] = useState(false);
+  // Keep the last food so the sheet can play its close animation after the parent clears it.
+  const lastFood = useRef(foodProp);
+  if (foodProp) lastFood.current = foodProp;
+  const food = lastFood.current;
 
   useEffect(() => {
-    if (!food) return;
-    const saved = lastAmounts.get(food.id);
-    const usual = food.defaultAmount ? formatDecimal(food.defaultAmount, food.per100 ? 0 : 1) : null;
-    setAmountInput(saved ?? usual ?? (food.per100 ? "100" : "1"));
+    if (!foodProp) return;
+    const saved = lastAmounts.get(foodProp.id);
+    const usual = foodProp.defaultAmount ? formatDecimal(foodProp.defaultAmount, foodProp.per100 ? 0 : 1) : null;
+    setAmountInput(saved ?? usual ?? (foodProp.per100 ? "100" : "1"));
     setSaving(false);
-  }, [food]);
+  }, [foodProp]);
 
   if (!food) return null;
 

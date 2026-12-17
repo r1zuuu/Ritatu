@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Button } from "../components/Button";
@@ -52,11 +52,14 @@ export const ProfileScreen = () => {
   const [devOpen, setDevOpen] = useState(false);
   const [latestWeight, setLatestWeight] = useState<number | null>(null);
 
-  const [kcal, setKcal] = useState("");
-  const [protein, setProtein] = useState("");
-  const [carbs, setCarbs] = useState("");
-  const [fat, setFat] = useState("");
-  const [minKcal, setMinKcal] = useState("");
+  // Start from the profile so the first frame is already correct.
+  const [kcal, setKcal] = useState(profile ? String(Math.round(profile.goalKcal ?? 0)) : "");
+  const [protein, setProtein] = useState(profile ? String(Math.round(profile.goalProteinG ?? 0)) : "");
+  const [carbs, setCarbs] = useState(profile ? String(Math.round(profile.goalCarbsG ?? 0)) : "");
+  const [fat, setFat] = useState(profile ? String(Math.round(profile.goalFatG ?? 0)) : "");
+  const [minKcal, setMinKcal] = useState(profile?.minCountedKcal ? String(Math.round(profile.minCountedKcal)) : "");
+  const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
   useEffect(() => { void getDeveloperSettings().then(setSettings); }, []);
 
@@ -78,7 +81,8 @@ export const ProfileScreen = () => {
 
   const show = (next: Notice) => {
     setNotice(next);
-    if (next.tone === "ok") setTimeout(() => setNotice((n) => (n === next ? null : n)), 2500);
+    clearTimeout(noticeTimer.current);
+    if (next.tone === "ok") noticeTimer.current = setTimeout(() => setNotice((n) => (n === next ? null : n)), 2500);
   };
 
   const goals = { kcal: parsePositive(kcal), protein: parsePositive(protein), carbs: parsePositive(carbs), fat: parsePositive(fat) };

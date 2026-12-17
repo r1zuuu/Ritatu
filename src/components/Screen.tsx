@@ -1,6 +1,6 @@
 import { PropsWithChildren } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../theme/colors";
 
 type ScreenProps = PropsWithChildren<{
@@ -10,19 +10,29 @@ type ScreenProps = PropsWithChildren<{
 }>;
 
 export const Screen = ({ children, scroll = false, padded = true, noBottomInset = false }: ScreenProps) => {
+  // A plain View padded from the insets hook: the native SafeAreaView measures
+  // asynchronously and the first frame lacked the top inset.
+  const insets = useSafeAreaInsets();
   const content = <View style={[styles.content, padded && styles.padded]}>{children}</View>;
 
   return (
-    <SafeAreaView
-      style={styles.safe}
-      edges={noBottomInset ? ["top", "left", "right"] : undefined}
+    <View
+      style={[
+        styles.safe,
+        {
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+          paddingBottom: noBottomInset ? 0 : insets.bottom,
+        },
+      ]}
     >
       {scroll ? (
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {content}
         </ScrollView>
       ) : content}
-    </SafeAreaView>
+    </View>
   );
 };
 
