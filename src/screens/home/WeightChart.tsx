@@ -5,6 +5,7 @@ import { formatDecimal } from "../../core/numberFormat";
 import { weightTrend } from "../../core/weightTrend";
 import type { WeightEntry } from "../../data/types";
 import { colors } from "../../theme/colors";
+import { duration } from "../../theme/motion";
 import { typography } from "../../theme/typography";
 
 const HEIGHT = 170;
@@ -107,7 +108,7 @@ const WeightChartBase = ({ data, target, width }: { data: WeightEntry[]; target:
         referenceLine1Position={target ?? 0}
         referenceLine1Config={{ color: colors.green, dashWidth: 5, dashGap: 5, thickness: 1.5 }}
         isAnimated
-        animationDuration={600}
+        animationDuration={duration.fill}
       />
     );
   }, [data, trend, chartWidth, lo, span, sections, step, showTarget, target]);
@@ -125,7 +126,8 @@ const WeightChartBase = ({ data, target, width }: { data: WeightEntry[]; target:
       onPanResponderTerminationRequest: () => false,
     }),
   ).current;
-  function select(x: number) {
+  function select(x: number | undefined) {
+    if (x === undefined || !Number.isFinite(x)) return;
     const { spacing: sp, n } = touch.current;
     const i = Math.min(n - 1, Math.max(0, Math.round((x - INITIAL_SPACING) / sp)));
     setSelected((prev) => (prev === i ? prev : i));
@@ -151,7 +153,8 @@ const WeightChartBase = ({ data, target, width }: { data: WeightEntry[]; target:
           <Pressable
             accessibilityLabel="Wykres wagi"
             style={StyleSheet.absoluteFill}
-            onPress={(e) => select(e.nativeEvent.locationX)}
+            // The web build reports the position as offsetX.
+            onPress={(e) => select(e.nativeEvent.locationX ?? (e.nativeEvent as { offsetX?: number }).offsetX)}
           />
         </View>
       </View>
@@ -189,7 +192,7 @@ const styles = StyleSheet.create({
   dates: { flexDirection: "row", justifyContent: "space-between", marginTop: 4, paddingLeft: Y_LABEL_W + 4 },
   readout: { alignItems: "baseline", flexDirection: "row", gap: 8, marginBottom: 6, minHeight: 24 },
   readoutDate: { ...typography.micro, color: colors.mutedMid },
-  readoutKg: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
+  readoutKg: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
   readoutTrend: { ...typography.micro, color: colors.mutedMid },
   strip: { backgroundColor: colors.borderMid, height: HEIGHT, position: "absolute", top: TOP_PAD, width: 1 },
   dot: { backgroundColor: colors.accent, borderColor: colors.elevated, borderRadius: DOT / 2, borderWidth: 2, height: DOT, position: "absolute", width: DOT },
