@@ -46,6 +46,18 @@ export const typography = {
     fontSize: 12,
     lineHeight: 16,
   },
+  // Emphasised label: chips, small buttons, values in a row.
+  labelLg: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 14,
+    lineHeight: 18,
+  },
+  // Body-sized text that needs weight: row titles, amounts.
+  bodyStrong: {
+    fontFamily: fontFamilies.semibold,
+    fontSize: 15,
+    lineHeight: 22,
+  },
   // Smallest readable size, for data labels (axis, day initials). Inter, not
   // Barlow: Barlow Light at this size is too thin to read.
   micro: {

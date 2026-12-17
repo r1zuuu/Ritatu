@@ -12,7 +12,6 @@ import {
   useWindowDimensions,
 } from "react-native";
 import Animated, {
-  Easing,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
@@ -21,12 +20,12 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../theme/colors";
+import { radius } from "../theme/layout";
+import { duration, easing, spring } from "../theme/motion";
+import { sh } from "../theme/sharedStyles";
 import { typography } from "../theme/typography";
 import { Icon } from "./Icon";
 
-// Near-critically damped — smooth, no bounce, still snappy
-const OPEN  = { damping: 30, stiffness: 200, mass: 1.0 };
-const CLOSE_MS = 240;
 
 type SheetProps = {
   visible: boolean;
@@ -52,14 +51,14 @@ export const Sheet = ({ visible, onClose, title, children, height = "88%" }: She
   useEffect(() => {
     if (visible) {
       if (mounted) {
-        translateY.value = withSpring(0, OPEN);
-        bdOpacity.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.quad) });
+        translateY.value = withSpring(0, spring);
+        bdOpacity.value = withTiming(1, { duration: duration.enter, easing: easing.enter });
       }
       setMounted(true);
     } else if (mounted) {
       // Slide and fade share one duration; unmount when the slide ends.
-      bdOpacity.value = withTiming(0, { duration: CLOSE_MS, easing: Easing.in(Easing.quad) });
-      translateY.value = withTiming(screenH, { duration: CLOSE_MS, easing: Easing.in(Easing.cubic) }, () => {
+      bdOpacity.value = withTiming(0, { duration: duration.exit, easing: easing.exit });
+      translateY.value = withTiming(screenH, { duration: duration.exit, easing: easing.exit }, () => {
         runOnJS(finishClose)();
       });
     }
@@ -68,8 +67,8 @@ export const Sheet = ({ visible, onClose, title, children, height = "88%" }: She
   useEffect(() => {
     if (mounted) {
       translateY.value = screenH;
-      translateY.value = withSpring(0, OPEN);
-      bdOpacity.value = withTiming(1, { duration: 280, easing: Easing.out(Easing.quad) });
+      translateY.value = withSpring(0, spring);
+      bdOpacity.value = withTiming(1, { duration: duration.enter, easing: easing.enter });
     }
   }, [mounted]);
 
@@ -78,7 +77,7 @@ export const Sheet = ({ visible, onClose, title, children, height = "88%" }: She
   }));
 
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: bdOpacity.value * 0.70,
+    opacity: bdOpacity.value,
   }));
 
   const close = () => { Keyboard.dismiss(); onClose(); };
@@ -116,7 +115,7 @@ export const Sheet = ({ visible, onClose, title, children, height = "88%" }: She
                   accessibilityRole="button"
                   accessibilityLabel="Zamknij"
                   hitSlop={6}
-                  style={({ pressed }) => [s.close, pressed && s.closePr]}
+                  style={({ pressed }) => [s.close, pressed && sh.pressed]}
                   onPress={close}
                 >
                   <Icon name="x" size={18} color={colors.mutedMid} />
@@ -133,13 +132,13 @@ export const Sheet = ({ visible, onClose, title, children, height = "88%" }: She
 
 const s = StyleSheet.create({
   root: { flex: 1 },
-  backdrop: { backgroundColor: "#000" },
+  backdrop: { backgroundColor: colors.scrim },
   flex: { flex: 1, justifyContent: "flex-end", pointerEvents: "box-none" },
   surface: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
     borderWidth: 1,
     overflow: "hidden",
   },
@@ -168,5 +167,4 @@ const s = StyleSheet.create({
     justifyContent: "center",
     width: 38,
   },
-  closePr: { opacity: 0.7, transform: [{ scale: 0.95 }] },
 });

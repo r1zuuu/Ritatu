@@ -1,14 +1,15 @@
 import { PropsWithChildren } from "react";
 import { StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { colors } from "../theme/colors";
-import { radius, shadow } from "../theme/layout";
+import { radius } from "../theme/layout";
 
 type Variant = "flat" | "elevated" | "hero";
 
 /**
- * Single source of card styling. Every screen used to redefine an identical
- * card block; this consolidates them and adds depth so cards read as raised
- * objects instead of outlined rectangles. Padding stays with the caller.
+ * Single source of card styling. Depth comes from a lighter surface and a
+ * hairline, not from a shadow: on a dark background a shadow is invisible, and
+ * Android draws it as a dark box while the card fades in. Padding stays with
+ * the caller.
  */
 export function Card({
   children,
@@ -26,13 +27,6 @@ const c = StyleSheet.create({
     borderWidth: 1,
   },
   flat: {},
-  elevated: {
-    backgroundColor: colors.elevated,
-    ...shadow.card,
-  },
-  hero: {
-    backgroundColor: colors.elevated,
-    borderRadius: radius.xl,
-    ...shadow.hero,
-  },
+  elevated: { backgroundColor: colors.elevated },
+  hero: { backgroundColor: colors.elevated, borderColor: colors.borderMid, borderRadius: radius.xl },
 });

@@ -1,7 +1,7 @@
-import { Platform } from "react-native";
-
 // Rounder geometry — friendly, less boxy
 export const radius = {
+  // Bars, swatches and other small marks.
+  xs: 6,
   sm: 12,
   // Buttons, inputs, notices: the most common radius in the app.
   control: 14,
@@ -19,28 +19,4 @@ export const space = {
   lg: 16,
   xl: 20,
   xxl: 28,
-} as const;
-
-// Elevation presets: these give
-// cards real depth so they read as objects, not outlined rectangles.
-// iOS/web use shadow*, Android uses elevation.
-export const shadow = {
-  card: Platform.select({
-    android: { elevation: 3 },
-    default: {
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.28,
-      shadowRadius: 14,
-    },
-  }),
-  hero: Platform.select({
-    android: { elevation: 7 },
-    default: {
-      shadowColor: "#000",
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.4,
-      shadowRadius: 24,
-    },
-  }),
 } as const;

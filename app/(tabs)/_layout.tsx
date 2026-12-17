@@ -9,7 +9,10 @@ export default function TabsLayout() {
     <Tabs
       tabBar={(props) => <BottomTabBar {...props} />}
       screenOptions={{
-        animation: "fade",
+        // No cross-fade between tabs: switching is the most frequent action in
+        // the app, and two full screens blending dropped frames. The sliding
+        // pill in the tab bar is the feedback.
+        animation: "none",
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },
       }}
