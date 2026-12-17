@@ -3,7 +3,8 @@ import { toDateKey } from "../core/date";
 import { summarizeMeals } from "../core/macroCalculator";
 import type { MealEntry, MealMacros } from "./types";
 
-const cacheKey = (uid: string, date: Date) => `ritatu:meals:${uid}:${toDateKey(date)}`;
+const keyPrefix = (uid: string) => `ritatu:meals:${uid}:`;
+const cacheKey = (uid: string, date: Date) => `${keyPrefix(uid)}${toDateKey(date)}`;
 
 export const parseMeals = (val: string | null): MealEntry[] => {
   if (!val) return [];
@@ -33,6 +34,17 @@ export const addMeal = async (meal: Omit<MealEntry, "id">): Promise<string> => {
   return id;
 };
 
+
+// Earliest day (YYYY-MM-DD) that still has meals, or null. Emptied days keep an
+// "[]" key, so those are skipped.
+export const getFirstMealDate = async (uid: string): Promise<string | null> => {
+  const prefix = keyPrefix(uid);
+  const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(prefix)).sort();
+  for (const key of keys) {
+    if (parseMeals(await AsyncStorage.getItem(key)).length > 0) return key.slice(prefix.length);
+  }
+  return null;
+};
 
 export type DayTotals = MealMacros & { dateKey: string; mealCount: number };
 

@@ -17,7 +17,7 @@ import { IconButton } from "../components/IconButton";
 import { Screen } from "../components/Screen";
 import { addDays, daysFromToday, startOfDay, startOfWeek, toDateKey } from "../core/date";
 import { goalStatus, isDayCounted, round } from "../core/macroCalculator";
-import { getDayTotals, type DayTotals } from "../data/mealRepository";
+import { getDayTotals, getFirstMealDate, type DayTotals } from "../data/mealRepository";
 import { useAuth } from "../providers/AuthProvider";
 import { useMeals } from "../providers/MealsProvider";
 import { useUserProfile } from "../providers/UserProfileProvider";
@@ -91,6 +91,7 @@ export const WeeklyScreen = () => {
   const [weekOffset, setWeekOffset] = useState(0);
   const [days, setDays] = useState<Day[] | null>(null);
   const [streak, setStreak] = useState(0);
+  const [firstDateKey, setFirstDateKey] = useState<string | null>(null);
 
   const goalKcal = profile?.goalKcal ?? null;
   const goalProtein = profile?.goalProteinG ?? null;
@@ -100,6 +101,9 @@ export const WeeklyScreen = () => {
   const monday = startOfWeek(addDays(new Date(), weekOffset * 7));
   // Part of the reload key, so a week left open past midnight moves on.
   const todayKey = toDateKey(new Date());
+  // No older week than the one holding the first meal (no meals: this week only).
+  const firstMonday = startOfWeek(firstDateKey ? new Date(`${firstDateKey}T00:00:00`) : new Date());
+  const atEarliestWeek = toDateKey(monday) <= toDateKey(firstMonday);
 
   // The tab stays mounted, so reload on focus to pick up meals added elsewhere.
   // Old data stays on screen while the next week loads: local reads are fast
@@ -109,31 +113,46 @@ export const WeeklyScreen = () => {
       let active = true;
       const today = startOfDay(new Date());
       const weekDates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-      const streakDates = Array.from({ length: STREAK_WINDOW }, (_, i) => addDays(today, -i));
 
-      void Promise.all([getDayTotals(user.uid, weekDates), getDayTotals(user.uid, streakDates)]).then(
-        ([week, recent]) => {
-          if (!active) return;
-          setDays(
-            week.map((totals, i) => ({
-              ...totals,
-              date: weekDates[i],
-              isFuture: weekDates[i] > today,
-              isToday: totals.dateKey === toDateKey(today),
-              counted: isDayCounted(totals.kcal, minKcal),
-            })),
-          );
-          // Today is still in progress: an empty or not-yet-counted today
-          // must not reset the streak, so start from yesterday then.
-          let i = isDayCounted(recent[0].kcal, minKcal) ? 0 : 1;
-          let count = 0;
-          while (i < recent.length && isDayCounted(recent[i].kcal, minKcal)) { count++; i++; }
-          setStreak(count);
-        },
-      );
+      void getDayTotals(user.uid, weekDates).then((week) => {
+        if (!active) return;
+        setDays(
+          week.map((totals, i) => ({
+            ...totals,
+            date: weekDates[i],
+            isFuture: weekDates[i] > today,
+            isToday: totals.dateKey === toDateKey(today),
+            counted: isDayCounted(totals.kcal, minKcal),
+          })),
+        );
+      });
       return () => { active = false; };
       // monday is derived from weekOffset and todayKey, so those are the dependencies.
     }, [user.uid, weekOffset, minKcal, todayKey]),
+  );
+
+  // The streak and the first tracked day do not depend on the shown week, so
+  // the 120-day read happens on focus, not on every week change.
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const today = startOfDay(new Date());
+      const streakDates = Array.from({ length: STREAK_WINDOW }, (_, i) => addDays(today, -i));
+
+      void getDayTotals(user.uid, streakDates).then((recent) => {
+        if (!active) return;
+        // Today is still in progress: an empty or not-yet-counted today
+        // must not reset the streak, so start from yesterday then.
+        let i = isDayCounted(recent[0].kcal, minKcal) ? 0 : 1;
+        let count = 0;
+        while (i < recent.length && isDayCounted(recent[i].kcal, minKcal)) { count++; i++; }
+        setStreak(count);
+      });
+      void getFirstMealDate(user.uid).then((key) => {
+        if (active) setFirstDateKey(key);
+      });
+      return () => { active = false; };
+    }, [user.uid, minKcal, todayKey]),
   );
 
   const openDay = (date: Date) => {
@@ -192,7 +211,7 @@ export const WeeklyScreen = () => {
             <Text style={s.subtitle}>{weekRange(monday)}</Text>
           </View>
           <View style={s.weekNav}>
-            <IconButton icon="chevron-left" label="Poprzedni tydzień" onPress={() => setWeekOffset((w) => w - 1)} />
+            <IconButton icon="chevron-left" label="Poprzedni tydzień" disabled={atEarliestWeek} onPress={() => setWeekOffset((w) => w - 1)} />
             <IconButton
               icon="chevron-right"
               label="Następny tydzień"
@@ -327,7 +346,7 @@ export const WeeklyScreen = () => {
                 <Animated.View entering={FadeInDown.delay(180).duration(320)} style={s.pillsRow}>
                   {goalKcal ? (
                     <Card style={s.pill}>
-                      <Text style={s.pillVal}>{metDays.length}/{countedDays.length}</Text>
+                      <Text style={s.pillVal}>{countedDays.length > 0 ? `${metDays.length}/${countedDays.length}` : "–"}</Text>
                       <Text style={s.pillLabel}>dni w celu</Text>
                     </Card>
                   ) : null}

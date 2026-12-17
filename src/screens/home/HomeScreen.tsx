@@ -32,7 +32,11 @@ export const HomeScreen = () => {
   // changing colour is the feedback.
   const { favorites, isFavorite, toggleFavorite } = useFavorites();
   const selectedKey = toDateKey(selectedDate);
-  const [meals, setMeals] = useState<MealEntry[]>([]);
+  // null until the first read finishes. On a day change the previous list stays
+  // for the few ms the local read takes: emptying it first would make the ring
+  // run down to zero and back.
+  const [loaded, setMeals] = useState<MealEntry[] | null>(null);
+  const meals = useMemo(() => loaded ?? [], [loaded]);
   const [customProducts, setCustomProducts] = useState<FoodItem[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [addFoodSection, setAddFoodSection] = useState<Section | null>(null);
@@ -175,6 +179,7 @@ export const HomeScreen = () => {
     <View style={[home.wrap, { paddingTop: insets.top }]}>
       <DiaryView
         meals={meals}
+        ready={loaded !== null}
         dateOffset={dateOffset}
         currentDate={selectedDate}
         setDateOffset={setDateOffset}

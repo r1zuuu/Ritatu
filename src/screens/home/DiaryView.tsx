@@ -147,6 +147,8 @@ function WeekStrip({
 
 type Props = {
   meals: MealEntry[];
+  // False until the first read finishes: the sections would flash as empty.
+  ready: boolean;
   dateOffset: number;
   currentDate: Date;
   setDateOffset: (value: number) => void;
@@ -155,7 +157,7 @@ type Props = {
   onEditMeal: (meal: MealEntry) => void;
 };
 
-export const DiaryView = ({ meals, dateOffset, currentDate, setDateOffset, profile, onAddFood, onEditMeal }: Props) => {
+export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset, profile, onAddFood, onEditMeal }: Props) => {
   const totals = useMemo(() => {
     const summary = summarizeMeals(meals);
     return {
@@ -257,7 +259,7 @@ export const DiaryView = ({ meals, dateOffset, currentDate, setDateOffset, profi
       </Animated.View>
 
       <View style={s.timeline}>
-        {SECTIONS.map((section, index) => {
+        {ready ? SECTIONS.map((section, index) => {
           const sectionMeals = mealsBySection[section] ?? [];
           const sectionKcal = sectionMeals.reduce(
             (sum, m) => sum + Math.round(calculateMealMacros(m, m.weightG).kcal),
@@ -331,7 +333,7 @@ export const DiaryView = ({ meals, dateOffset, currentDate, setDateOffset, profi
               </View>
             </Animated.View>
           );
-        })}
+        }) : null}
       </View>
     </ScrollView>
   );
