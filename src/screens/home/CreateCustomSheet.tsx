@@ -21,13 +21,13 @@ export const CreateCustomSheet = ({ visible, onClose, onSave }: Props) => {
   const [protein, setProtein] = useState("");
   const [carbs, setCarbs] = useState("");
   const [fat, setFat] = useState("");
-  const [portionWeight, setPortionWeight] = useState("100");
+  const [portionWeight, setPortionWeight] = useState("");
   const [saving, setSaving] = useState(false);
 
   const kcalValue = parseDecimal(kcal);
   const valid = name.trim().length > 0 && Number.isFinite(kcalValue) && kcalValue > 0;
 
-  const reset = () => { setName(""); setKcal(""); setProtein(""); setCarbs(""); setFat(""); setPortionWeight("100"); };
+  const reset = () => { setName(""); setKcal(""); setProtein(""); setCarbs(""); setFat(""); setPortionWeight(""); };
 
   const save = async () => {
     if (!valid || saving) return;
@@ -57,7 +57,7 @@ export const CreateCustomSheet = ({ visible, onClose, onSave }: Props) => {
     <Sheet visible={visible} onClose={() => { reset(); onClose(); }} title="Nowy produkt" height="88%">
       <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
         <FormField label="Nazwa" value={name} onChangeText={setName} placeholder="np. moja owsianka" autoFocus />
-        <FormField label="Waga 1 porcji (g)" value={portionWeight} onChangeText={setPortionWeight} keyboardType="decimal-pad" />
+        <FormField label="Waga 1 porcji (g)" value={portionWeight} onChangeText={setPortionWeight} keyboardType="decimal-pad" placeholder="100" />
         <FormField label="Kalorie na porcję" value={kcal} onChangeText={setKcal} keyboardType="decimal-pad" featured />
         <Text style={s.hint}>Makra na całą porcję (opcjonalnie)</Text>
         <View style={s.macroGrid}>

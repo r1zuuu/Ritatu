@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { colors } from "../../theme/colors";
 import { radius } from "../../theme/layout";
@@ -23,22 +24,30 @@ export const FormField = ({
   compact,
   featured,
   autoFocus,
-}: FormFieldProps) => (
-  <View style={[s.field, compact && { flex: 1 }]}>
-    <Text style={s.label}>{label}</Text>
-    <TextInput
-      accessibilityLabel={label}
-      style={[s.input, compact && s.inputCompact, featured && s.inputFeatured]}
-      value={value}
-      onChangeText={onChangeText}
-      keyboardType={keyboardType}
-      placeholder={placeholder ?? (keyboardType === "decimal-pad" ? "0" : undefined)}
-      placeholderTextColor={colors.muted}
-      autoFocus={autoFocus}
-      selectTextOnFocus={keyboardType === "decimal-pad"}
-    />
-  </View>
-);
+}: FormFieldProps) => {
+  const ref = useRef<TextInput>(null);
+  useEffect(() => {
+    if (!autoFocus) return;
+    const t = setTimeout(() => ref.current?.focus(), 350);
+    return () => clearTimeout(t);
+  }, [autoFocus]);
+
+  return (
+    <View style={[s.field, compact && { flex: 1 }]}>
+      <Text style={s.label}>{label}</Text>
+      <TextInput
+        ref={ref}
+        accessibilityLabel={label}
+        style={[s.input, compact && s.inputCompact, featured && s.inputFeatured]}
+        value={value}
+        onChangeText={onChangeText}
+        keyboardType={keyboardType}
+        placeholder={placeholder ?? (keyboardType === "decimal-pad" ? "0" : undefined)}
+        placeholderTextColor={colors.muted}
+      />
+    </View>
+  );
+};
 
 const s = StyleSheet.create({
   field: { gap: 7 },
