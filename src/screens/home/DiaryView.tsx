@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "../../components/BottomTabBar";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -160,6 +161,7 @@ type Props = {
 };
 
 export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset, profile, onAddFood, onEditMeal }: Props) => {
+  const tabBarSpace = useTabBarSpace();
   const totals = useMemo(() => {
     const summary = summarizeMeals(meals);
     return {
@@ -193,7 +195,7 @@ export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset
 
   return (
     <ScrollView
-      contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]}
+      contentContainerStyle={[s.scroll, { paddingBottom: tabBarSpace }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={s.dateRow}>
@@ -421,10 +423,8 @@ const s = StyleSheet.create({
 
   emptyFood: {
     alignItems: "center",
-    borderColor: colors.border,
+    backgroundColor: colors.card,
     borderRadius: radius.lg,
-    borderStyle: "dashed",
-    borderWidth: 1,
     flexDirection: "row",
     gap: 10,
     minHeight: 48,

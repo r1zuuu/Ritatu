@@ -298,13 +298,6 @@ export const AddFoodSheet = ({
           <SegmentedControl items={TABS} value={activeTab} onChange={setActiveTab} />
         </View>
 
-        {activeTab === "custom" ? (
-          <Pressable style={({ pressed }) => [s.createCustom, pressed && sh.pressed]} onPress={onOpenCreateCustom}>
-            <Icon name="plus" size={18} color={colors.accent} />
-            <Text style={s.createCustomText}>Stwórz własny produkt</Text>
-          </Pressable>
-        ) : null}
-
         <FlatList
           data={listData}
           keyboardShouldPersistTaps="handled"
@@ -312,6 +305,21 @@ export const AddFoodSheet = ({
           keyExtractor={(item) => String(item.id)}
           style={s.list}
           contentContainerStyle={listData.length > 0 ? s.listContent : s.listEmpty}
+          ListHeaderComponent={
+            activeTab === "custom" ? (
+              <Pressable
+                accessibilityRole="button"
+                style={({ pressed }) => [s.foodRow, listData.length === 0 && s.newRowAlone, pressed && sh.rowPressed]}
+                onPress={onOpenCreateCustom}
+              >
+                <View style={[s.foodIcon, s.foodIconFavorite]}>
+                  <Icon name="plus" size={18} color={colors.accent} />
+                </View>
+                <Text style={[s.foodName, s.foodText]}>Nowy produkt</Text>
+                <Icon name="chevron-right" size={18} color={colors.muted} />
+              </Pressable>
+            ) : null
+          }
           ListEmptyComponent={
             searching ? (
               <View style={s.loaderWrap}>
@@ -342,7 +350,7 @@ export const AddFoodSheet = ({
                 accessibilityRole="button"
                 accessibilityLabel={`${item.name}, ${rowDetail(item)}${favorite ? ", ulubiony" : ""}`}
                 accessibilityHint={onLongPress ? "Przytrzymaj, aby usunąć" : undefined}
-                style={({ pressed }) => [s.foodRow, index > 0 && s.foodBorder, pressed && sh.rowPressed]}
+                style={({ pressed }) => [s.foodRow, (index > 0 || activeTab === "custom") && s.foodBorder, pressed && sh.rowPressed]}
                 onPress={() => onSelectFood(item)}
                 onLongPress={onLongPress}
               >
@@ -393,9 +401,7 @@ const s = StyleSheet.create({
   quickTile: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.border,
     borderRadius: radius.control,
-    borderWidth: 1,
     flex: 1,
     gap: 6,
     justifyContent: "center",
@@ -407,22 +413,9 @@ const s = StyleSheet.create({
   loaderFooter: { alignItems: "center", flexDirection: "row", gap: 8, justifyContent: "center", paddingVertical: 14 },
   loaderText: { ...typography.micro, color: colors.mutedMid },
   errorText: { ...typography.caption, color: colors.danger, padding: 12, textAlign: "center" },
-  createCustom: {
-    alignItems: "center",
-    backgroundColor: colors.accentA,
-    borderColor: colors.accentB,
-    borderRadius: radius.control,
-    borderStyle: "dashed",
-    borderWidth: 1.5,
-    flexDirection: "row",
-    gap: 10,
-    marginBottom: 10,
-    minHeight: 48,
-    paddingHorizontal: 14,
-  },
-  createCustomText: { ...typography.labelLg, color: colors.accent },
+  newRowAlone: { backgroundColor: colors.card, borderRadius: radius.md },
   list: { flex: 1 },
-  listContent: { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.md, borderWidth: 1, overflow: "hidden" },
+  listContent: { backgroundColor: colors.card, borderRadius: radius.md, overflow: "hidden" },
   listEmpty: { flexGrow: 1 },
   foodRow: { alignItems: "center", flexDirection: "row", gap: 12, minHeight: 60, paddingHorizontal: 14, paddingVertical: 10 },
   foodBorder: { borderTopColor: colors.border, borderTopWidth: 1 },
