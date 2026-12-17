@@ -20,8 +20,8 @@ export const MeasurementsScreen = () => {
   const { profile } = useUserProfile();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const [weights, setWeights] = useState<WeightEntry[]>([]);
-  const [photos, setPhotos] = useState<ProgressPhoto[]>([]);
+  const [weights, setWeights] = useState<WeightEntry[] | null>(null);
+  const [photos, setPhotos] = useState<ProgressPhoto[] | null>(null);
   const [showAddWeight, setShowAddWeight] = useState(false);
   const [showAddPhoto, setShowAddPhoto] = useState(false);
 
@@ -31,8 +31,9 @@ export const MeasurementsScreen = () => {
       let active = true;
       void Promise.all([getWeights(), getProgressPhotos()]).then(([nextWeights, nextPhotos]) => {
         if (!active) return;
-        setWeights(nextWeights);
-        setPhotos(nextPhotos);
+        // Keep the old array when nothing changed so the chart does not re-animate.
+        setWeights((prev) => (JSON.stringify(prev) === JSON.stringify(nextWeights) ? prev : nextWeights));
+        setPhotos((prev) => (JSON.stringify(prev) === JSON.stringify(nextPhotos) ? prev : nextPhotos));
       });
       return () => { active = false; };
     }, []),
@@ -45,19 +46,19 @@ export const MeasurementsScreen = () => {
   };
 
   const todayKey = toDateKey(new Date());
-  const hasToday = weights.some((w) => w.date === todayKey);
+  const hasToday = (weights ?? []).some((w) => w.date === todayKey);
 
   // One weigh-in per day: a second one replaces the first instead of adding
   // a duplicate point to the chart.
   const handleAddWeight = async (kg: number) => {
     const entry: WeightEntry = { id: Date.now().toString(36), date: todayKey, weightKg: kg };
-    await persist([...weights.filter((w) => w.date !== todayKey), entry]);
+    await persist([...(weights ?? []).filter((w) => w.date !== todayKey), entry]);
     setShowAddWeight(false);
     toast({ message: `Zapisano ${formatDecimal(kg, 1)} kg` });
   };
 
   const handleDeleteWeight = async (entry: WeightEntry) => {
-    await persist(weights.filter((w) => w.id !== entry.id));
+    await persist((weights ?? []).filter((w) => w.id !== entry.id));
     toast({
       message: `Usunięto pomiar ${formatDecimal(entry.weightKg, 1)} kg`,
       action: {
@@ -70,7 +71,7 @@ export const MeasurementsScreen = () => {
   };
 
   const handleSavePhoto = async (photo: ProgressPhoto) => {
-    const next = [photo, ...photos];
+    const next = [photo, ...(photos ?? [])];
     await saveProgressPhotos(next);
     setPhotos(next);
   };
@@ -82,7 +83,7 @@ export const MeasurementsScreen = () => {
       { text: "Usuń", style: "destructive", onPress: () => void deleteProgressPhoto(id).then(setPhotos) },
     ]);
 
-  const currentWeight = weights.at(-1)?.weightKg;
+  const currentWeight = weights?.at(-1)?.weightKg;
 
   return (
     <View style={[s.wrap, { paddingTop: insets.top }]}>

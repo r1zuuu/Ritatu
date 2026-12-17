@@ -1,11 +1,10 @@
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { memo, useMemo, useRef, useState } from "react";
+import { PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { LineChart } from "react-native-gifted-charts";
 import { formatDecimal } from "../../core/numberFormat";
 import { weightTrend } from "../../core/weightTrend";
 import type { WeightEntry } from "../../data/types";
 import { colors } from "../../theme/colors";
-import { radius } from "../../theme/layout";
 import { typography } from "../../theme/typography";
 
 const HEIGHT = 170;
@@ -20,34 +19,51 @@ const shortDate = (iso: string) => {
   return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
 };
 
-type Point = { value: number; kg: number; date: string; label?: string };
+type Point = { value: number; kg: number; date: string };
 
-// Weigh-ins as a soft area line plus the smoothed trend, a dashed target line
-// and a press-and-hold tooltip ("21 wrz · 82,4 kg").
-export const WeightChart = ({ data, target, width }: { data: WeightEntry[]; target: number | null; width: number }) => {
+const INITIAL_SPACING = 10;
+// The library draws points 10 px below the top of its svg (see "+ 10" in
+// react-native-gifted-charts LineChart activatePointers).
+const TOP_PAD = 10;
+const DOT = 12;
+
+// Weigh-ins as a soft area line plus the smoothed trend and a dashed target
+// line. Tap or drag on the plot to read a day in the row above it; with no
+// touch yet the row shows the latest weigh-in.
+const WeightChartBase = ({ data, target, width }: { data: WeightEntry[]; target: number | null; width: number }) => {
   const [chartWidth] = useState(() => Math.max(160, width - Y_LABEL_W - 8));
-  const trend = weightTrend(data);
-  const kgs = [...data.map((d) => d.weightKg), ...trend];
-  const dataMin = Math.min(...kgs);
-  const dataMax = Math.max(...kgs);
-  const showTarget = target !== null && target >= dataMin - TARGET_REACH_KG && target <= dataMax + TARGET_REACH_KG;
-  const lo = Math.floor(Math.min(dataMin, showTarget ? target! : dataMin) - 0.5);
-  const hi = Math.ceil(Math.max(dataMax, showTarget ? target! : dataMax) + 0.5);
-  // Whole-kg steps sized to the range, so labels never repeat after rounding
-  // and the line uses the height instead of floating under empty sections.
-  const range = hi - lo;
-  const step = range <= 6 ? 1 : range <= 12 ? 2 : 5;
-  const sections = Math.max(2, Math.ceil(range / step));
-  const span = step * sections;
+  const [selected, setSelected] = useState<number | null>(null);
 
-  const points: Point[] = data.map((d) => ({ value: d.weightKg, kg: d.weightKg, date: d.date }));
+  const g = useMemo(() => {
+    const trend = weightTrend(data);
+    const kgs = [...data.map((d) => d.weightKg), ...trend];
+    const dataMin = Math.min(...kgs);
+    const dataMax = Math.max(...kgs);
+    const showTarget = target !== null && target >= dataMin - TARGET_REACH_KG && target <= dataMax + TARGET_REACH_KG;
+    const lo = Math.floor(Math.min(dataMin, showTarget ? target! : dataMin) - 0.5);
+    const hi = Math.ceil(Math.max(dataMax, showTarget ? target! : dataMax) + 0.5);
+    // Whole-kg steps sized to the range, so labels never repeat after rounding
+    // and the line uses the height instead of floating under empty sections.
+    const range = hi - lo;
+    const step = range <= 6 ? 1 : range <= 12 ? 2 : 5;
+    const sections = Math.max(2, Math.ceil(range / step));
+    // Same formula as the library's adjustToWidth spacing (gifted-charts-core LineChart).
+    const spacing = (chartWidth - INITIAL_SPACING) / Math.max(data.length - 1, 1);
+    return { trend, dataMin, showTarget, lo, step, sections, span: step * sections, spacing };
+  }, [data, target, chartWidth]);
+  const { trend, dataMin, showTarget, lo, step, sections, span, spacing } = g;
+
   // The chart gives each x label one point's width and truncates it, so the
   // first, middle and last dates go in a row of their own below.
-  const dateLabels = [data[0], data[Math.floor((data.length - 1) / 2)], data[data.length - 1]].map((d) => shortDate(d.date));
-  const trendPoints: Point[] = data.map((d, i) => ({ value: trend[i], kg: trend[i], date: d.date }));
+  const dateLabels = useMemo(
+    () => [...new Set([data[0], data[Math.floor((data.length - 1) / 2)], data[data.length - 1]].map((d) => shortDate(d.date)))],
+    [data],
+  );
 
-  return (
-    <View>
+  const chart = useMemo(() => {
+    const points: Point[] = data.map((d) => ({ value: d.weightKg, kg: d.weightKg, date: d.date }));
+    const trendPoints: Point[] = data.map((d, i) => ({ value: trend[i], kg: trend[i], date: d.date }));
+    return (
       <LineChart
         data={points}
         data2={trendPoints}
@@ -55,7 +71,7 @@ export const WeightChart = ({ data, target, width }: { data: WeightEntry[]; targ
         height={HEIGHT}
         adjustToWidth
         disableScroll
-        initialSpacing={10}
+        initialSpacing={INITIAL_SPACING}
         endSpacing={10}
         curved
         areaChart
@@ -92,32 +108,53 @@ export const WeightChart = ({ data, target, width }: { data: WeightEntry[]; targ
         referenceLine1Config={{ color: colors.green, dashWidth: 5, dashGap: 5, thickness: 1.5 }}
         isAnimated
         animationDuration={600}
-        pointerConfig={{
-          activatePointersOnLongPress: true,
-          activatePointersDelay: 120,
-          persistPointer: true,
-          pointerStripHeight: HEIGHT,
-          pointerStripColor: colors.borderMid,
-          pointerStripWidth: 1,
-          pointerColor: colors.accent,
-          radius: 6,
-          hidePointer2: true,
-          pointerLabelWidth: 104,
-          pointerLabelHeight: 60,
-          autoAdjustPointerLabelPosition: true,
-          pointerLabelComponent: (items: Point[]) => {
-            const point = items[0];
-            const smooth = items[1];
-            return (
-              <View style={styles.tooltip}>
-                <Text style={styles.tooltipDate}>{shortDate(point.date)}</Text>
-                <Text style={styles.tooltipKg}>{formatDecimal(point.kg, 1)} kg</Text>
-                {smooth ? <Text style={styles.tooltipTrend}>trend {formatDecimal(smooth.kg, 1)}</Text> : null}
-              </View>
-            );
-          },
-        }}
       />
+    );
+  }, [data, trend, chartWidth, lo, span, sections, step, showTarget, target]);
+
+  // Own touch layer instead of the library's pointer, in two parts. A tap is a
+  // Pressable, which leaves the page free to scroll. A drag is claimed only once
+  // it is clearly horizontal; PanResponder then blocks the native ScrollView, so
+  // scrubbing with a slightly diagonal finger does not scroll the page away.
+  const touch = useRef({ spacing, n: data.length });
+  touch.current = { spacing, n: data.length };
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_e, st) => Math.abs(st.dx) > 6 && Math.abs(st.dx) > Math.abs(st.dy),
+      onPanResponderMove: (e) => select(e.nativeEvent.locationX),
+      onPanResponderTerminationRequest: () => false,
+    }),
+  ).current;
+  function select(x: number) {
+    const { spacing: sp, n } = touch.current;
+    const i = Math.min(n - 1, Math.max(0, Math.round((x - INITIAL_SPACING) / sp)));
+    setSelected((prev) => (prev === i ? prev : i));
+  }
+
+  const idx = Math.min(selected ?? data.length - 1, data.length - 1);
+  const shown = data[idx];
+  const markX = Y_LABEL_W + INITIAL_SPACING + idx * spacing;
+  const markY = TOP_PAD + HEIGHT * (1 - (shown.weightKg - lo) / span);
+
+  return (
+    <View>
+      <View style={styles.readout}>
+        <Text style={styles.readoutDate}>{shortDate(shown.date)}</Text>
+        <Text style={styles.readoutKg}>{formatDecimal(shown.weightKg, 1)} kg</Text>
+        <Text style={styles.readoutTrend}>trend {formatDecimal(trend[idx], 1)}</Text>
+      </View>
+      <View>
+        {chart}
+        <View pointerEvents="none" style={[styles.strip, { left: markX - 0.5 }]} />
+        <View pointerEvents="none" style={[styles.dot, { left: markX - DOT / 2, top: markY - DOT / 2 }]} />
+        <View style={[styles.touch, { width: chartWidth }]} {...pan.panHandlers}>
+          <Pressable
+            accessibilityLabel="Wykres wagi"
+            style={StyleSheet.absoluteFill}
+            onPress={(e) => select(e.nativeEvent.locationX)}
+          />
+        </View>
+      </View>
       <View style={styles.dates}>
         {dateLabels.map((label, i) => (
           <Text key={i} style={styles.axisText}>{label}</Text>
@@ -140,31 +177,26 @@ export const WeightChart = ({ data, target, width }: { data: WeightEntry[]; targ
             </Text>
           </View>
         ) : null}
-        <Text style={styles.legendHint}>Przytrzymaj, by zobaczyć wagę</Text>
       </View>
     </View>
   );
 };
 
+export const WeightChart = memo(WeightChartBase);
+
 const styles = StyleSheet.create({
   axisText: { ...typography.micro, color: colors.mutedMid },
   dates: { flexDirection: "row", justifyContent: "space-between", marginTop: 4, paddingLeft: Y_LABEL_W + 4 },
-  tooltip: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.elevated,
-    borderColor: colors.borderMid,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  tooltipDate: { ...typography.micro, color: colors.mutedMid },
-  tooltipKg: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
-  tooltipTrend: { ...typography.micro, color: colors.mutedMid },
+  readout: { alignItems: "baseline", flexDirection: "row", gap: 8, marginBottom: 6, minHeight: 24 },
+  readoutDate: { ...typography.micro, color: colors.mutedMid },
+  readoutKg: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
+  readoutTrend: { ...typography.micro, color: colors.mutedMid },
+  strip: { backgroundColor: colors.borderMid, height: HEIGHT, position: "absolute", top: TOP_PAD, width: 1 },
+  dot: { backgroundColor: colors.accent, borderColor: colors.elevated, borderRadius: DOT / 2, borderWidth: 2, height: DOT, position: "absolute", width: DOT },
+  touch: { bottom: 0, left: Y_LABEL_W, position: "absolute", top: 0 },
   legend: { alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 10 },
   legendItem: { alignItems: "center", flexDirection: "row", gap: 6 },
   swatch: { borderRadius: 1, height: 3, width: 14 },
   swatchDashed: { backgroundColor: "transparent", borderColor: colors.text, borderStyle: "dashed", borderTopWidth: 1.5, height: 0 },
   legendText: { ...typography.micro, color: colors.mutedMid },
-  legendHint: { ...typography.micro, color: colors.muted, flexBasis: "100%" },
 });

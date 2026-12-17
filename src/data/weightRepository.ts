@@ -31,25 +31,35 @@ const dateFromDayMonth = (value: string, today: Date): string | null => {
 const migrateDate = (entry: WeightEntry, today: Date): WeightEntry => {
   if (ISO_DATE.test(entry.date)) return entry;
   const migrated = dateFromId(entry.id, today.getTime()) ?? dateFromDayMonth(entry.date, today);
-  // ponytail: an unrecognised format keeps its raw value rather than being
-  // dropped or given a made-up date. Only ISO and "DD.MM" have ever been written.
+  // ponytail: an unrecognised format keeps its raw value in storage (never
+  // deleted or given a made-up date); getWeights just does not return it.
+  // Only ISO and "DD.MM" have ever been written.
   return migrated ? { ...entry, date: migrated } : entry;
 };
 
-export const getWeights = async (): Promise<WeightEntry[]> => {
+const readRaw = async (): Promise<WeightEntry[]> => {
   const raw = await AsyncStorage.getItem(WEIGHTS_KEY);
   if (!raw) return [];
   try {
-    const today = new Date();
-    // ISO dates sort lexicographically, so no date parsing is needed here.
-    return (JSON.parse(raw) as WeightEntry[])
-      .map((entry) => migrateDate(entry, today))
-      .sort((a, b) => a.date.localeCompare(b.date));
+    return JSON.parse(raw) as WeightEntry[];
   } catch {
     return [];
   }
 };
 
+export const getWeights = async (): Promise<WeightEntry[]> => {
+  const today = new Date();
+  // ISO dates sort lexicographically, so no date parsing is needed here.
+  return (await readRaw())
+    .map((entry) => migrateDate(entry, today))
+    .filter((entry) => ISO_DATE.test(entry.date))
+    .sort((a, b) => a.date.localeCompare(b.date));
+};
+
+// Entries getWeights hides (unreadable date) are carried over, so saving
+// never deletes them.
 export const saveWeights = async (next: WeightEntry[]): Promise<void> => {
-  await AsyncStorage.setItem(WEIGHTS_KEY, JSON.stringify(next));
+  const today = new Date();
+  const hidden = (await readRaw()).filter((entry) => !ISO_DATE.test(migrateDate(entry, today).date));
+  await AsyncStorage.setItem(WEIGHTS_KEY, JSON.stringify([...next, ...hidden]));
 };

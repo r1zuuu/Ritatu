@@ -35,9 +35,9 @@ function StatCard({ label, value, color }: { label: string; value: string; color
 }
 
 type Props = {
-  weights: WeightEntry[];
+  weights: WeightEntry[] | null;
   profile: UserProfile | null | undefined;
-  progressPhotos: ProgressPhoto[];
+  progressPhotos: ProgressPhoto[] | null;
   onAddWeight: () => void;
   onDeleteWeight: (entry: WeightEntry) => void;
   onAddPhoto: () => void;
@@ -45,15 +45,18 @@ type Props = {
 };
 
 export const MeasurementsView = ({
-  weights,
+  weights: loadedWeights,
   profile,
-  progressPhotos,
+  progressPhotos: loadedPhotos,
   onAddWeight,
   onDeleteWeight,
   onAddPhoto,
   onDeletePhoto,
 }: Props) => {
   const [showAllHistory, setShowAllHistory] = useState(false);
+  // null = first load not finished: render nothing instead of an empty state.
+  const weights = loadedWeights ?? [];
+  const progressPhotos = loadedPhotos ?? [];
   const { width } = useWindowDimensions();
   const current = weights.at(-1);
   const start = weights.at(0);
@@ -71,7 +74,7 @@ export const MeasurementsView = ({
       <Text style={s.eyebrow}>Postępy</Text>
       <Text style={s.title}>Pomiary</Text>
 
-      <Animated.View entering={FadeInDown.duration(320)}>
+      {loadedWeights ? <Animated.View entering={FadeInDown.duration(320)}>
         <Card variant="hero" style={s.card}>
           {current ? (
             <>
@@ -115,7 +118,7 @@ export const MeasurementsView = ({
             </View>
           )}
         </Card>
-      </Animated.View>
+      </Animated.View> : null}
 
       {current ? (
         <Animated.View entering={FadeInDown.delay(60).duration(320)} style={s.stats}>
@@ -163,6 +166,7 @@ export const MeasurementsView = ({
         </>
       ) : null}
 
+      {loadedPhotos ? <>
       <View style={s.photoHeader}>
         <Text style={s.sectionTitleInline}>Zdjęcia postępu</Text>
         {progressPhotos.length > 0 ? (
@@ -200,6 +204,7 @@ export const MeasurementsView = ({
           <Text style={s.emptyText}>Zdjęcia co 2–4 tygodnie pokazują zmiany, których nie widać na wadze.</Text>
         </Pressable>
       )}
+      </> : null}
     </ScrollView>
   );
 };
