@@ -464,9 +464,7 @@ const s = StyleSheet.create({
   itemRow: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.border,
     borderRadius: radius.control,
-    borderWidth: 1,
     flexDirection: "row",
     gap: 10,
     paddingLeft: 14,
@@ -516,7 +514,7 @@ const s = StyleSheet.create({
 
   refineHint: { alignItems: "center", alignSelf: "center", flexDirection: "row", gap: 6, minHeight: 44 },
   refineHintText: { ...typography.labelLg, color: colors.accent },
-  refineBox: { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, gap: 10, padding: 14 },
+  refineBox: { backgroundColor: colors.card, borderRadius: radius.control, gap: 10, padding: 14 },
   refineInput: {
     ...typography.body,
     backgroundColor: colors.surface,

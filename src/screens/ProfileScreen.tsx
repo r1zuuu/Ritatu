@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "../components/BottomTabBar";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -48,6 +49,7 @@ const parsePositive = (value: string) => {
 };
 
 export const ProfileScreen = () => {
+  const tabBarSpace = useTabBarSpace();
   const { user } = useAuth();
   const { profile, saveProfile } = useUserProfile();
   const [settings, setSettings] = useState<DeveloperSettings | null>(null);
@@ -191,7 +193,7 @@ export const ProfileScreen = () => {
   return (
     <Screen noBottomInset padded={false}>
       <ScrollView
-        contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]}
+        contentContainerStyle={[s.scroll, { paddingBottom: tabBarSpace }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
@@ -416,9 +418,7 @@ const s = StyleSheet.create({
   toolIconWrap: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.borderMid,
     borderRadius: radius.sm,
-    borderWidth: 1,
     height: 34,
     justifyContent: "center",
     width: 34,

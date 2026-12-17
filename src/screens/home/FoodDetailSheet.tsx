@@ -192,9 +192,7 @@ const s = StyleSheet.create({
   macroTile: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.border,
     borderRadius: radius.control,
-    borderWidth: 1,
     flex: 1,
     gap: 5,
     padding: 10,
@@ -202,7 +200,7 @@ const s = StyleSheet.create({
   macroLine: { borderRadius: 2, height: 3, width: 24 },
   macroValue: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
   macroLabel: { ...typography.micro, color: colors.mutedMid },
-  amountCard: { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.lg, borderWidth: 1, gap: 12, padding: space.lg },
+  amountCard: { backgroundColor: colors.card, borderRadius: radius.lg, gap: 12, padding: space.lg },
   amountLabel: { ...typography.label, color: colors.mutedMid },
   amountRow: { alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
   amountCenter: { alignItems: "baseline", flex: 1, flexDirection: "row", gap: 6, justifyContent: "center" },

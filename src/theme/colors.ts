@@ -31,6 +31,14 @@ export const colors = {
   dangerA: "rgba(255,79,107,0.12)",
   greenA:  "rgba(59,201,122,0.12)",
 
+  // "Glass" for the navigation layer only (tab bar, hero cards, sheet edge):
+  // a translucent fill with a light edge, no blur. It needs the colour glows
+  // that Screen paints behind the content to read as glass.
+  glass:       "rgba(255,255,255,0.07)",
+  glassBar:    "rgba(24,25,27,0.90)",
+  glassBorder: "rgba(255,255,255,0.12)",
+  glassEdge:   "rgba(255,255,255,0.22)",
+
   // Backdrop behind sheets, menus and camera overlays
   scrim: "rgba(0,0,0,0.62)",
 

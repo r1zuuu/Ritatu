@@ -14,10 +14,10 @@ import { draftToFavorite, useFavorites } from "../../data/favoritesRepository";
 import { useAuth } from "../../providers/AuthProvider";
 import { useMeals } from "../../providers/MealsProvider";
 import { useUserProfile } from "../../providers/UserProfileProvider";
-import { colors } from "../../theme/colors";
 import { AddFoodSheet } from "./AddFoodSheet";
 import { CreateCustomSheet } from "./CreateCustomSheet";
 import { DiaryView } from "./DiaryView";
+import { Glows } from "../../components/Screen";
 import { FoodDetailSheet } from "./FoodDetailSheet";
 import { QuickAddSheet } from "./QuickAddSheet";
 import type { FoodItem } from "./types";
@@ -177,6 +177,7 @@ export const HomeScreen = () => {
 
   return (
     <View style={[home.wrap, { paddingTop: insets.top }]}>
+      <Glows />
       <DiaryView
         meals={meals}
         ready={loaded !== null}
@@ -265,5 +266,5 @@ export const HomeScreen = () => {
 };
 
 const home = StyleSheet.create({
-  wrap: { backgroundColor: colors.background, flex: 1 },
+  wrap: { flex: 1 },
 });

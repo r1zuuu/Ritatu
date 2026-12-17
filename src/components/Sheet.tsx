@@ -11,6 +11,7 @@ import {
   type DimensionValue,
   useWindowDimensions,
 } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   runOnJS,
   useAnimatedStyle,
@@ -107,6 +108,7 @@ export const Sheet = ({ visible, onClose, title, children, height = "88%" }: She
               sheetStyle,
             ]}
           >
+            <LinearGradient colors={[colors.glass, "rgba(255,255,255,0)"]} style={s.sheen} pointerEvents="none" />
             <View style={s.handle} />
             {title ? (
               <View style={s.titleRow}>
@@ -136,12 +138,16 @@ const s = StyleSheet.create({
   flex: { flex: 1, justifyContent: "flex-end", pointerEvents: "box-none" },
   surface: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
+    borderColor: colors.glassBorder,
+    borderTopColor: colors.glassEdge,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     borderWidth: 1,
     overflow: "hidden",
   },
+  // Light falling on the top edge: the sheet stays solid (text needs it), the
+  // edge and this sheen make it read as glass.
+  sheen: { height: 96, left: 0, position: "absolute", right: 0, top: 0 },
   handle: {
     alignSelf: "center",
     backgroundColor: colors.borderMid,

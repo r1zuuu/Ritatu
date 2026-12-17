@@ -1,9 +1,10 @@
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { colors } from "../theme/colors";
-import { radius } from "../theme/layout";
+import { space } from "../theme/layout";
 import { spring } from "../theme/motion";
 import { sh } from "../theme/sharedStyles";
 import { fontFamilies, typography } from "../theme/typography";
@@ -18,16 +19,24 @@ const TABS: Record<string, { icon: IconName; label: string }> = {
   profile: { icon: "person", label: "Profil" },
 };
 
-const BAR_PAD_X = 8;
-const BAR_PAD_TOP = 8;
+const BAR_PAD = 8;
 const PILL_H = 50;
 const PILL_INSET = 6;
+// The bar floats over the content as a glass pill. Its radius follows the
+// nested-corner rule: pill radius + padding.
+const BAR_H = PILL_H + BAR_PAD * 2;
+const BAR_MARGIN = 12;
+const BORDER = 1;
+
+const barBottom = (insetBottom: number) => Math.max(insetBottom, 8) + 4;
+
+/** Bottom padding for tab-screen scroll content, so the last item clears the floating bar. */
+export const useTabBarSpace = () => barBottom(useSafeAreaInsets().bottom) + BAR_H + space.lg;
 
 export const BottomTabBar = ({ state, navigation, insets }: BottomTabBarProps) => {
   const [barWidth, setBarWidth] = useState(0);
 
-  const bottomPad = Math.max(insets.bottom, 8);
-  const tabWidth = barWidth > 0 ? (barWidth - BAR_PAD_X * 2) / state.routes.length : 0;
+  const tabWidth = barWidth > 0 ? (barWidth - (BAR_PAD + BORDER) * 2) / state.routes.length : 0;
 
   // One pill that slides between tabs. It always has a background and a fixed
   // radius: a pill that only got a background when active (with radius 999)
@@ -44,7 +53,7 @@ export const BottomTabBar = ({ state, navigation, insets }: BottomTabBarProps) =
 
   return (
     <View
-      style={[s.bar, { paddingBottom: bottomPad }]}
+      style={[s.bar, { bottom: barBottom(insets.bottom) }]}
       onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}
     >
       {tabWidth > 0 ? (
@@ -77,23 +86,25 @@ export const BottomTabBar = ({ state, navigation, insets }: BottomTabBarProps) =
 
 const s = StyleSheet.create({
   bar: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    borderTopWidth: 1,
+    backgroundColor: colors.glassBar,
+    borderColor: colors.glassBorder,
+    borderRadius: BAR_H / 2,
+    borderTopColor: colors.glassEdge,
+    borderWidth: BORDER,
     flexDirection: "row",
-    paddingHorizontal: BAR_PAD_X,
-    paddingTop: BAR_PAD_TOP,
+    left: BAR_MARGIN,
+    padding: BAR_PAD,
+    position: "absolute",
+    right: BAR_MARGIN,
   },
   pill: {
     backgroundColor: colors.accentA,
     borderRadius: PILL_H / 2,
     height: PILL_H,
-    left: BAR_PAD_X + PILL_INSET,
+    left: BAR_PAD + PILL_INSET,
     pointerEvents: "none",
     position: "absolute",
-    top: BAR_PAD_TOP,
+    top: BAR_PAD,
   },
   tab: {
     alignItems: "center",

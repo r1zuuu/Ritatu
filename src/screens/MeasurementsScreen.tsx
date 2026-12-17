@@ -9,7 +9,7 @@ import { deleteProgressPhoto, getProgressPhotos, saveProgressPhotos } from "../d
 import type { ProgressPhoto, WeightEntry } from "../data/types";
 import { getWeights, saveWeights } from "../data/weightRepository";
 import { useUserProfile } from "../providers/UserProfileProvider";
-import { colors } from "../theme/colors";
+import { Glows } from "../components/Screen";
 import { AddProgressPhotoSheet } from "./home/AddProgressPhotoSheet";
 import { AddWeightSheet } from "./home/AddWeightSheet";
 import { MeasurementsView } from "./home/MeasurementsView";
@@ -87,6 +87,7 @@ export const MeasurementsScreen = () => {
 
   return (
     <View style={[s.wrap, { paddingTop: insets.top }]}>
+      <Glows />
       <MeasurementsView
         weights={weights}
         profile={profile}
@@ -116,5 +117,5 @@ export const MeasurementsScreen = () => {
 };
 
 const s = StyleSheet.create({
-  wrap: { backgroundColor: colors.background, flex: 1 },
+  wrap: { flex: 1 },
 });

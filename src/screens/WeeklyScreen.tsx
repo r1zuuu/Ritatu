@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "../components/BottomTabBar";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -86,6 +87,7 @@ function LegendDot({ color, label }: { color: string; label: string }) {
 }
 
 export const WeeklyScreen = () => {
+  const tabBarSpace = useTabBarSpace();
   const { user } = useAuth();
   const { profile } = useUserProfile();
   const { setDateOffset } = useMeals();
@@ -202,7 +204,7 @@ export const WeeklyScreen = () => {
   return (
     <Screen noBottomInset padded={false}>
       <ScrollView
-        contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]}
+        contentContainerStyle={[s.scroll, { paddingBottom: tabBarSpace }]}
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader

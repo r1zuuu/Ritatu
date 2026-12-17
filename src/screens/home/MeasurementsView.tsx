@@ -1,3 +1,4 @@
+import { useTabBarSpace } from "../../components/BottomTabBar";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
@@ -56,6 +57,7 @@ export const MeasurementsView = ({
   onAddPhoto,
   onDeletePhoto,
 }: Props) => {
+  const tabBarSpace = useTabBarSpace();
   const [showAllHistory, setShowAllHistory] = useState(false);
   // null = first load not finished: render nothing instead of an empty state.
   const weights = loadedWeights ?? [];
@@ -73,7 +75,7 @@ export const MeasurementsView = ({
   const shownHistory = showAllHistory ? history : history.slice(0, HISTORY_PREVIEW);
 
   return (
-    <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: tabBarSpace }]} showsVerticalScrollIndicator={false}>
       <ScreenHeader eyebrow="Postępy" title="Pomiary" />
 
       {loadedWeights ? (
@@ -281,9 +283,7 @@ const s = StyleSheet.create({
   emptyPhotos: {
     alignItems: "center",
     backgroundColor: colors.card,
-    borderColor: colors.border,
     borderRadius: radius.lg,
-    borderWidth: 1,
     gap: 8,
     padding: 24,
   },

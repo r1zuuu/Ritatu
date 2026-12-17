@@ -82,7 +82,9 @@ Local results (custom products + `FOOD_DB`) always come first; Open Food Facts r
 ### Theme and UI
 - `src/theme/colors.ts` — neutral dark palette. `muted` is the floor for readable text (≥4.5:1 on every surface); `dangerA`/`greenA` tints, `scrim`
 - `src/theme/typography.ts` — Inter for all UI text (`display`, `title`, `headline`, `section`, `bodyStrong`, `body`, `labelLg`, `caption`, `label`, `micro` ≥ 11 px); Barlow Light only for short uppercase eyebrows (`stat`)
-- `src/theme/layout.ts` — `radius` (incl. `xs: 6`, `control: 14`), `space`. No shadows: depth is a lighter surface plus a hairline (`Card` variants `flat` / `elevated` / `hero`)
+- `src/theme/layout.ts` — `radius` (incl. `xs: 6`, `control: 14`), `space`. No shadows: depth is a lighter surface (`Card` variants `flat` / `elevated`, glass `hero`)
+- Glass is for the navigation layer only: the floating tab bar, the `hero` card (one per screen) and the sheet edge. It is a translucent fill with a light edge (`colors.glass*`), no blur (no `expo-blur` in the project), over the colour glows that `Screen` paints (`Glows`, also rendered by `HomeScreen` and `MeasurementsScreen`, which do not use `Screen`). Content cards stay solid and borderless
+- The tab bar floats over the content: tab-screen scroll views pad their bottom with `useTabBarSpace()` from `BottomTabBar`
 - `src/theme/motion.ts` — every animation number: `duration`, `easing`, `spring`, and `enter(index)` for content blocks. No local durations or delays in screens
 - `src/theme/sharedStyles.ts` — the only pressed/disabled looks: `sh.pressed` (buttons, chips, icons), `sh.rowPressed` (full-width rows), `sh.disabled`
 - `src/components/ScreenHeader.tsx` — eyebrow + title (+ subtitle, right slot) for tab screens
@@ -92,4 +94,4 @@ Local results (custom products + `FOOD_DB`) always come first; Open Food Facts r
 - All styles via `StyleSheet.create({})`; animate transforms/opacity only
 
 ### Screen padding convention
-Main screens use `paddingHorizontal: 20` (`space.xl`). Screens with `<Screen padded={false}>` manage their own padding; screens using `<Screen>` (padded default) get `padding: 20` — do not add extra horizontal padding on top. Tab screens use `noBottomInset` and pad scroll content with `space.xxl`.
+Main screens use `paddingHorizontal: 20` (`space.xl`). Screens with `<Screen padded={false}>` manage their own padding; screens using `<Screen>` (padded default) get `padding: 20` — do not add extra horizontal padding on top. Tab screens use `noBottomInset` and pad scroll content with `useTabBarSpace()`.
