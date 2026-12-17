@@ -21,7 +21,7 @@ export const space = {
   xxl: 28,
 } as const;
 
-// Elevation presets — the app had a single shadow (the FAB); these give
+// Elevation presets: these give
 // cards real depth so they read as objects, not outlined rectangles.
 // iOS/web use shadow*, Android uses elevation.
 export const shadow = {

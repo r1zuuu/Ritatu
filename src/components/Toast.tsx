@@ -16,8 +16,8 @@ type ShownToast = ToastOptions & { id: number };
 
 const ToastContext = createContext<(toast: ToastOptions) => void>(() => {});
 
-// Sits above the tab bar and the FAB that floats over it, covering neither.
-const ABOVE_TAB_BAR = 150;
+// Sits just above the tab bar (8 + 50 px tall, plus the bottom inset).
+const ABOVE_TAB_BAR = 74;
 
 export const ToastProvider = ({ children }: PropsWithChildren) => {
   const insets = useSafeAreaInsets();

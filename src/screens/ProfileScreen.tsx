@@ -3,7 +3,6 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { FAB_CLEARANCE } from "../components/BottomTabBar";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Icon } from "../components/Icon";
@@ -185,7 +184,7 @@ export const ProfileScreen = () => {
   return (
     <Screen noBottomInset padded={false}>
       <ScrollView
-        contentContainerStyle={[s.scroll, { paddingBottom: FAB_CLEARANCE }]}
+        contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}

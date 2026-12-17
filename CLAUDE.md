@@ -33,7 +33,7 @@ Expo Router with file-based routing. Files in `app/` are thin re-exports; all lo
 - `app/add-meal/barcode.tsx`, `photo.tsx` — pushed on the root Stack; after saving they `router.back()`.
 
 ### Navigation
-`src/components/BottomTabBar.tsx`: 4 tabs with one sliding pill (always painted, fixed radius) plus a floating FAB whose speed-dial offers Wyszukaj / Skanuj kod / Zdjęcie AI. `/home?add=<Section>` opens the diary search sheet. Scrollable tab screens pad their content by `FAB_CLEARANCE`.
+`src/components/BottomTabBar.tsx`: 4 tabs with one sliding pill (always painted, fixed radius). Meals are added from the diary sections; `AddFoodSheet` also leads to the barcode scanner and the AI photo. `/home?add=<Section>` opens the diary search sheet.
 
 ### Data storage
 **No backend.** Everything is `AsyncStorage`. Meal keys follow `ritatu:meals:<uid>:<YYYY-MM-DD>`.
@@ -51,7 +51,7 @@ None: the app is local and single-user. `useAuth()` returns a constant `LocalUse
 ### Core data model
 `MealEntry` (and `MealDraft`) stores macros **per 100 g** plus `weightG`, and optional `kcalPer100g` (label energy; otherwise 4/4/9). Actual values: `calculateMealMacros(meal, meal.weightG)` in `src/core/macroCalculator.ts`.
 
-The day the diary shows lives in `MealsProvider` (`dateOffset`, `selectedDate`), and `useMeals().addMeal` saves to it, so every add path (search, scanner, photo, FAB) lands on the selected day and shows a confirmation toast.
+The day the diary shows lives in `MealsProvider` (`dateOffset`, `selectedDate`), and `useMeals().addMeal` saves to it, so every add path (search, scanner, photo) lands on the selected day and shows a confirmation toast.
 
 Shared rules in `macroCalculator.ts`: `goalStatus(kcal, goal)` (met = 90–110%) and `isDayCounted(kcal, minKcal)` (days under the optional floor are "nieliczone": out of averages, goal stats and streaks). Week view, calendar and CSV all use them.
 
@@ -89,4 +89,4 @@ Local results (custom products + `FOOD_DB`) always come first; Open Food Facts r
 - All styles via `StyleSheet.create({})`; animate transforms/opacity only
 
 ### Screen padding convention
-Main screens use `paddingHorizontal: 20` (`space.xl`). Screens with `<Screen padded={false}>` manage their own padding; screens using `<Screen>` (padded default) get `padding: 20` — do not add extra horizontal padding on top. Tab screens use `noBottomInset` and pad scroll content with `FAB_CLEARANCE`.
+Main screens use `paddingHorizontal: 20` (`space.xl`). Screens with `<Screen padded={false}>` manage their own padding; screens using `<Screen>` (padded default) get `padding: 20` — do not add extra horizontal padding on top. Tab screens use `noBottomInset` and pad scroll content with `space.xxl`.

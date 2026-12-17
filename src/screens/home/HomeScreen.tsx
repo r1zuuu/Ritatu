@@ -44,7 +44,7 @@ export const HomeScreen = () => {
   const lastAmountsRef = useRef<Map<string | number, string>>(new Map());
   const { add } = useLocalSearchParams<{ add?: string }>();
 
-  // `/home?add=Obiad` opens the search sheet (FAB "Wyszukaj", scanner fallback).
+  // `/home?add=Obiad` opens the search sheet (scanner fallback).
   useEffect(() => {
     if (!add) return;
     setAddFoodSection(isSection(add) ? add : getSectionByTime());

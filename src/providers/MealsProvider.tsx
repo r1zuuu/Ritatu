@@ -19,7 +19,7 @@ import { useAuth } from "./AuthProvider";
 
 type MealsContextValue = {
   // Day the diary shows, in days relative to today. It lives here, not in the
-  // diary screen, so every add path (search, scanner, photo, FAB) saves to it.
+  // diary screen, so every add path (search, scanner, photo) saves to it.
   dateOffset: number;
   setDateOffset: (offset: number) => void;
   selectedDate: Date;

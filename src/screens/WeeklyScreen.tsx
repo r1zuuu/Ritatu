@@ -10,7 +10,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { AnimatedBar } from "../components/AnimatedBar";
-import { FAB_CLEARANCE } from "../components/BottomTabBar";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Icon } from "../components/Icon";
@@ -183,7 +182,7 @@ export const WeeklyScreen = () => {
   return (
     <Screen noBottomInset padded={false}>
       <ScrollView
-        contentContainerStyle={[s.scroll, { paddingBottom: FAB_CLEARANCE }]}
+        contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={s.header}>

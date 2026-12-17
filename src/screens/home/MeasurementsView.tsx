@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { FAB_CLEARANCE } from "../../components/BottomTabBar";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Icon } from "../../components/Icon";
@@ -68,7 +67,7 @@ export const MeasurementsView = ({
   const shownHistory = showAllHistory ? history : history.slice(0, HISTORY_PREVIEW);
 
   return (
-    <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: FAB_CLEARANCE }]} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]} showsVerticalScrollIndicator={false}>
       <Text style={s.eyebrow}>Postępy</Text>
       <Text style={s.title}>Pomiary</Text>
 

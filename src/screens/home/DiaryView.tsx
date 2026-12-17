@@ -4,7 +4,6 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import Animated, { Easing, FadeInDown, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { AnimatedBar } from "../../components/AnimatedBar";
-import { FAB_CLEARANCE } from "../../components/BottomTabBar";
 import { Card } from "../../components/Card";
 import { IconButton } from "../../components/IconButton";
 import { Icon } from "../../components/Icon";
@@ -190,7 +189,7 @@ export const DiaryView = ({ meals, dateOffset, currentDate, setDateOffset, profi
 
   return (
     <ScrollView
-      contentContainerStyle={[s.scroll, { paddingBottom: FAB_CLEARANCE }]}
+      contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]}
       showsVerticalScrollIndicator={false}
     >
       <View style={s.dateRow}>
