@@ -26,6 +26,7 @@ import { useMeals } from "../providers/MealsProvider";
 import { analyzeMealPhoto, refineMealAnalysis } from "../services/visionService";
 import { colors } from "../theme/colors";
 import { radius, space } from "../theme/layout";
+import { sh } from "../theme/sharedStyles";
 import { fontFamilies, typography } from "../theme/typography";
 
 type Phase = "idle" | "ready" | "analyzing" | "done";
@@ -233,7 +234,7 @@ export const PhotoScanScreen = () => {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Wróć"
-            style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.back, pressed && sh.pressed]}
             onPress={() => router.back()}
           >
             <Icon name="chevron-left" size={22} color={colors.text} />
@@ -253,7 +254,7 @@ export const PhotoScanScreen = () => {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Zrób zdjęcie"
-              style={styles.emptyPreview}
+              style={({ pressed }) => [styles.emptyPreview, pressed && sh.pressed]}
               onPress={() => void pickImage(true)}
             >
               <View style={styles.emptyIcon}>
@@ -276,7 +277,7 @@ export const PhotoScanScreen = () => {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Zmień zdjęcie"
-              style={({ pressed }) => [styles.retakeBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.retakeBtn, pressed && sh.pressed]}
               onPress={resetPhoto}
             >
               <Icon name="reset" size={16} color={colors.text} />
@@ -290,7 +291,7 @@ export const PhotoScanScreen = () => {
             <Icon name="alert" size={18} color={colors.danger} />
             <Text style={styles.errorText}>{error}</Text>
             {permissionBlocked ? (
-              <Pressable accessibilityRole="button" hitSlop={8} onPress={() => void Linking.openSettings()}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Otwórz ustawienia" hitSlop={8} onPress={() => void Linking.openSettings()}>
                 <Text style={styles.errorAction}>Ustawienia</Text>
               </Pressable>
             ) : null}
@@ -363,7 +364,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 44,
   },
-  pressed: { opacity: 0.86, transform: [{ scale: 0.96 }] },
   eyebrow: { ...typography.stat, color: colors.accent },
   title: { ...typography.headline, color: colors.text },
 
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
     gap: 14,
     justifyContent: "center",
   },
-  loadingText: { ...typography.label, color: colors.text, fontSize: 14 },
+  loadingText: { ...typography.labelLg, color: colors.text },
 
   retakeBtn: {
     alignItems: "center",

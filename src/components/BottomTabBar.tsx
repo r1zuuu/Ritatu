@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { colors } from "../theme/colors";
 import { radius } from "../theme/layout";
-import { fontFamilies } from "../theme/typography";
+import { spring } from "../theme/motion";
+import { sh } from "../theme/sharedStyles";
+import { fontFamilies, typography } from "../theme/typography";
 import { Icon } from "./Icon";
 import type { IconName } from "./Icon";
 
@@ -16,7 +18,6 @@ const TABS: Record<string, { icon: IconName; label: string }> = {
   profile: { icon: "person", label: "Profil" },
 };
 
-const SPRING = { damping: 30, stiffness: 200, mass: 1 };
 const BAR_PAD_X = 8;
 const BAR_PAD_TOP = 8;
 const PILL_H = 50;
@@ -36,7 +37,7 @@ export const BottomTabBar = ({ state, navigation, insets }: BottomTabBarProps) =
   useEffect(() => {
     if (tabWidth === 0) return;
     const x = state.index * tabWidth;
-    pillX.value = placed.current ? withSpring(x, SPRING) : x;
+    pillX.value = placed.current ? withSpring(x, spring) : x;
     placed.current = true;
   }, [pillX, state.index, tabWidth]);
   const pillStyle = useAnimatedStyle(() => ({ transform: [{ translateX: pillX.value }] }));
@@ -59,7 +60,7 @@ export const BottomTabBar = ({ state, navigation, insets }: BottomTabBarProps) =
             accessibilityRole="tab"
             accessibilityLabel={tab.label}
             accessibilityState={{ selected: focused }}
-            style={({ pressed }) => [s.tab, pressed && s.tabPressed]}
+            style={({ pressed }) => [s.tab, pressed && sh.pressed]}
             onPress={() => {
               const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
               if (!focused && !event.defaultPrevented) navigation.navigate(route.name, route.params);
@@ -101,12 +102,9 @@ const s = StyleSheet.create({
     height: PILL_H,
     justifyContent: "center",
   },
-  tabPressed: { opacity: 0.6 },
   tabLabel: {
+    ...typography.micro,
     color: colors.mutedMid,
-    fontFamily: fontFamilies.medium,
-    fontSize: 11,
-    lineHeight: 14,
   },
   tabLabelActive: { color: colors.accent, fontFamily: fontFamilies.semibold },
 });

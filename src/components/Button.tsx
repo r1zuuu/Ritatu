@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Icon, type IconName } from "./Icon";
 import { colors } from "../theme/colors";
+import { radius } from "../theme/layout";
+import { sh } from "../theme/sharedStyles";
 import { typography } from "../theme/typography";
 
 type ButtonProps = {
@@ -30,8 +32,8 @@ export const Button = ({
     style={({ pressed }) => [
       styles.button,
       styles[variant],
-      disabled && styles.disabled,
-      pressed && !disabled && styles.pressed,
+      disabled && sh.disabled,
+      pressed && !disabled && sh.pressed,
     ]}
   >
     <View style={styles.content}>
@@ -50,7 +52,7 @@ export const Button = ({
 const styles = StyleSheet.create({
   button: {
     minHeight: 52,
-    borderRadius: 14,
+    borderRadius: radius.control,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 18,
@@ -81,12 +83,5 @@ const styles = StyleSheet.create({
   },
   lightLabel: {
     color: colors.text,
-  },
-  disabled: {
-    opacity: 0.45,
-  },
-  pressed: {
-    transform: [{ scale: 0.96 }],
-    opacity: 0.86,
   },
 });

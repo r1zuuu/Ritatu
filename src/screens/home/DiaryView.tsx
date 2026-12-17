@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { Easing, FadeInDown, useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedProps, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { AnimatedBar } from "../../components/AnimatedBar";
 import { Card } from "../../components/Card";
@@ -15,6 +15,8 @@ import type { MealEntry, UserProfile } from "../../data/types";
 import { useAuth } from "../../providers/AuthProvider";
 import { colors } from "../../theme/colors";
 import { radius, space } from "../../theme/layout";
+import { duration, easing, enter } from "../../theme/motion";
+import { sh } from "../../theme/sharedStyles";
 import { fontFamilies, typography } from "../../theme/typography";
 
 const MONTHS_LONG = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
@@ -33,7 +35,7 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 function KcalRing({ pct, over, children }: { pct: number; over: boolean; children: React.ReactNode }) {
   const progress = useSharedValue(0);
   useEffect(() => {
-    progress.value = withTiming(Math.min(pct, 1), { duration: 600, easing: Easing.out(Easing.cubic) });
+    progress.value = withTiming(Math.min(pct, 1), { duration: duration.fill, easing: easing.standard });
   }, [pct, progress]);
   const arcProps = useAnimatedProps(() => ({ strokeDashoffset: RING_C * (1 - progress.value) }));
 
@@ -123,7 +125,7 @@ function WeekStrip({
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={formatDayLabel(offset, date)}
-            style={({ pressed }) => [s.stripDay, isSelected && s.stripDaySelected, pressed && s.pressed, future && s.stripFuture]}
+            style={({ pressed }) => [s.stripDay, isSelected && s.stripDaySelected, pressed && sh.pressed, future && s.stripFuture]}
             onPress={() => onSelect(offset)}
           >
             <Text style={[s.stripWeekday, isSelected && s.stripTextSelected]}>{label}</Text>
@@ -232,7 +234,7 @@ export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset
         </View>
       ) : null}
 
-      <Animated.View entering={FadeInDown.duration(320)}>
+      <Animated.View entering={enter(0)}>
         <Card variant="hero" style={s.summaryCard}>
           <View style={s.ringRow}>
             <KcalRing pct={totals.kcal / goalKcal} over={remaining < 0}>
@@ -269,7 +271,7 @@ export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset
           const last = index === SECTIONS.length - 1;
 
           return (
-            <Animated.View key={section} entering={FadeInDown.delay(80 + index * 50).duration(320)} style={s.timelineRow}>
+            <Animated.View key={section} entering={enter(index + 1)} style={s.timelineRow}>
               <View style={s.spine}>
                 <View style={[s.dot, (sectionMeals.length > 0 || isCurrent) && s.dotFilled, isCurrent && s.dotCurrent]} />
                 {!last ? <View style={s.line} /> : null}
@@ -293,7 +295,7 @@ export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset
                           accessibilityRole="button"
                           accessibilityLabel={`${meal.name}, ${Math.round(macros.kcal)} kcal`}
                           accessibilityHint="Otwiera edycję posiłku"
-                          style={({ pressed }) => [s.foodRow, mealIndex > 0 && s.foodBorder, pressed && s.rowPressed]}
+                          style={({ pressed }) => [s.foodRow, mealIndex > 0 && s.foodBorder, pressed && sh.rowPressed]}
                           onPress={() => onEditMeal(meal)}
                         >
                           {meal.photoUrl ? (
@@ -323,7 +325,7 @@ export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Dodaj produkt do ${SECTION_GENITIVE[section]}`}
-                    style={({ pressed }) => [s.emptyFood, pressed && s.rowPressed]}
+                    style={({ pressed }) => [s.emptyFood, pressed && sh.rowPressed]}
                     onPress={() => onAddFood(section)}
                   >
                     <Icon name="plus" size={16} color={colors.mutedMid} />
@@ -341,8 +343,6 @@ export const DiaryView = ({ meals, ready, dateOffset, currentDate, setDateOffset
 
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: space.xl },
-  pressed: { opacity: 0.7 },
-  rowPressed: { backgroundColor: colors.cardHov },
 
   dateRow: { alignItems: "center", flexDirection: "row", paddingTop: space.sm },
   dateCenter: { alignItems: "center", flex: 1 },
@@ -354,7 +354,7 @@ const s = StyleSheet.create({
   stripDaySelected: { backgroundColor: colors.accent },
   stripFuture: { opacity: 0.35 },
   stripWeekday: { ...typography.micro, color: colors.mutedMid },
-  stripNumber: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
+  stripNumber: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
   stripToday: { color: colors.accent },
   stripTextSelected: { color: colors.warmBlack },
   stripDot: { borderRadius: 2, height: 4, marginTop: 2, width: 4 },
@@ -405,19 +405,19 @@ const s = StyleSheet.create({
   section: { flex: 1, paddingBottom: space.xl },
   sectionHeader: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginBottom: space.sm },
   sectionTitleRow: { alignItems: "baseline", flexDirection: "row", gap: 10 },
-  sectionTitle: { ...typography.section, color: colors.text, fontSize: 16 },
+  sectionTitle: { ...typography.section, color: colors.text },
   sectionTitleCurrent: { color: colors.accent },
   sectionKcal: { ...typography.caption, color: colors.mutedMid, fontVariant: ["tabular-nums"] },
 
   foodList: { borderRadius: radius.lg, overflow: "hidden" },
   foodRow: { alignItems: "center", flexDirection: "row", gap: 12, minHeight: 60, paddingHorizontal: 14, paddingVertical: 10 },
   foodBorder: { borderTopColor: colors.border, borderTopWidth: 1 },
-  foodIcon: { alignItems: "center", backgroundColor: colors.surfaceAlt, borderRadius: 10, height: 40, justifyContent: "center", width: 40 },
-  foodThumb: { backgroundColor: colors.surfaceAlt, borderRadius: 10, height: 40, width: 40 },
+  foodIcon: { alignItems: "center", backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, height: 40, justifyContent: "center", width: 40 },
+  foodThumb: { backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, height: 40, width: 40 },
   foodText: { flex: 1, minWidth: 0 },
   foodName: { ...typography.body, color: colors.text, fontFamily: fontFamilies.medium },
   foodSub: { ...typography.micro, color: colors.mutedMid, fontSize: 12, marginTop: 2 },
-  foodKcal: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
+  foodKcal: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
 
   emptyFood: {
     alignItems: "center",

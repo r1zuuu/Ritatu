@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
+import { ScreenHeader } from "../../components/ScreenHeader";
 import { daysFromToday, formatDayLabel } from "../../core/date";
 import { formatDecimal } from "../../core/numberFormat";
 import type { GoalType, ProgressPhoto, UserProfile, WeightEntry } from "../../data/types";
 import { colors } from "../../theme/colors";
 import { radius, space } from "../../theme/layout";
+import { enter } from "../../theme/motion";
+import { sh } from "../../theme/sharedStyles";
 import { typography } from "../../theme/typography";
 import { angleLabel } from "./AddProgressPhotoSheet";
 import { DaysCalendar } from "./DaysCalendar";
@@ -71,57 +74,59 @@ export const MeasurementsView = ({
 
   return (
     <ScrollView contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]} showsVerticalScrollIndicator={false}>
-      <Text style={s.eyebrow}>Postępy</Text>
-      <Text style={s.title}>Pomiary</Text>
+      <ScreenHeader eyebrow="Postępy" title="Pomiary" />
 
-      {loadedWeights ? <Animated.View entering={FadeInDown.duration(320)}>
-        <Card variant="hero" style={s.card}>
-          {current ? (
-            <>
-              <View style={s.cardTop}>
-                <View>
-                  <Text style={s.cardLabel}>Aktualna waga</Text>
-                  <View style={s.currentRow}>
-                    <Text style={s.currentValue}>{formatDecimal(current.weightKg, 1)}</Text>
-                    <Text style={s.currentUnit}>kg</Text>
+      {loadedWeights ? (
+        <Animated.View entering={enter(0)}>
+          <Card variant="hero" style={s.card}>
+            {current ? (
+              <>
+                <View style={s.cardTop}>
+                  <View>
+                    <Text style={s.cardLabel}>Aktualna waga</Text>
+                    <View style={s.currentRow}>
+                      <Text style={s.currentValue}>{formatDecimal(current.weightKg, 1)}</Text>
+                      <Text style={s.currentUnit}>kg</Text>
+                    </View>
+                    {hasTrend ? (
+                      <Text style={[s.delta, { color: good ? colors.green : colors.danger }]}>
+                        {signed(delta)} od {formatDDMM(parseDate(start!.date))}
+                      </Text>
+                    ) : (
+                      <Text style={s.deltaMuted}>Dodaj kolejny pomiar, żeby zobaczyć zmianę.</Text>
+                    )}
                   </View>
-                  {hasTrend ? (
-                    <Text style={[s.delta, { color: good ? colors.green : colors.danger }]}>
-                      {signed(delta)} od {formatDDMM(parseDate(start!.date))}
-                    </Text>
-                  ) : (
-                    <Text style={s.deltaMuted}>Dodaj kolejny pomiar, żeby zobaczyć zmianę.</Text>
-                  )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Dodaj pomiar wagi"
+                    hitSlop={{ top: 2, bottom: 2 }}
+                    style={({ pressed }) => [s.addButton, pressed && sh.pressed]}
+                    onPress={onAddWeight}
+                  >
+                    <Icon name="plus" size={16} color={colors.warmBlack} />
+                    <Text style={s.addButtonText}>Pomiar</Text>
+                  </Pressable>
                 </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Dodaj pomiar wagi"
-                  style={({ pressed }) => [s.addButton, pressed && s.pressed]}
-                  onPress={onAddWeight}
-                >
-                  <Icon name="plus" size={16} color={colors.warmBlack} />
-                  <Text style={s.addButtonText}>Pomiar</Text>
-                </Pressable>
+                {hasTrend ? <WeightChart data={weights} target={target} width={width - space.xl * 2 - space.lg * 2} /> : null}
+              </>
+            ) : (
+              <View style={s.emptyWeight}>
+                <View style={s.emptyIcon}>
+                  <Icon name="weight" size={26} color={colors.accent} />
+                </View>
+                <Text style={s.emptyTitle}>Zacznij śledzić wagę</Text>
+                <Text style={s.emptyText}>
+                  Waż się rano, po wstaniu, najlepiej kilka razy w tygodniu. Wykres pokaże kierunek, a nie dzienne wahania.
+                </Text>
+                <Button title="Dodaj pierwszy pomiar" icon="plus" onPress={onAddWeight} />
               </View>
-              {hasTrend ? <WeightChart data={weights} target={target} width={width - space.xl * 2 - space.lg * 2} /> : null}
-            </>
-          ) : (
-            <View style={s.emptyWeight}>
-              <View style={s.emptyIcon}>
-                <Icon name="weight" size={26} color={colors.accent} />
-              </View>
-              <Text style={s.emptyTitle}>Zacznij śledzić wagę</Text>
-              <Text style={s.emptyText}>
-                Waż się rano, po wstaniu, najlepiej kilka razy w tygodniu. Wykres pokaże kierunek, a nie dzienne wahania.
-              </Text>
-              <Button title="Dodaj pierwszy pomiar" icon="plus" onPress={onAddWeight} />
-            </View>
-          )}
-        </Card>
-      </Animated.View> : null}
+            )}
+          </Card>
+        </Animated.View>
+      ) : null}
 
       {current ? (
-        <Animated.View entering={FadeInDown.delay(60).duration(320)} style={s.stats}>
+        <Animated.View entering={enter(1)} style={s.stats}>
           <StatCard label="Cel" value={target ? `${formatDecimal(target, 1)} kg` : "brak"} color={colors.text} />
           <StatCard
             label="Do celu"
@@ -134,7 +139,7 @@ export const MeasurementsView = ({
 
       <Text style={s.sectionTitle}>Dni</Text>
       <Text style={s.sectionHint}>Jak szły ostatnie tygodnie. Dotknij dnia, żeby zobaczyć kcal.</Text>
-      <Animated.View entering={FadeInDown.delay(100).duration(320)}>
+      <Animated.View entering={enter(2)}>
         <DaysCalendar />
       </Animated.View>
 
@@ -158,7 +163,12 @@ export const MeasurementsView = ({
               );
             })}
             {history.length > HISTORY_PREVIEW ? (
-              <Pressable accessibilityRole="button" style={s.historyMore} onPress={() => setShowAllHistory((v) => !v)}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={showAllHistory ? "Pokaż mniej pomiarów" : "Pokaż wszystkie pomiary"}
+                style={({ pressed }) => [s.historyMore, pressed && sh.rowPressed]}
+                onPress={() => setShowAllHistory((v) => !v)}
+              >
                 <Text style={s.historyMoreText}>{showAllHistory ? "Pokaż mniej" : `Pokaż wszystkie (${history.length})`}</Text>
               </Pressable>
             ) : null}
@@ -166,54 +176,63 @@ export const MeasurementsView = ({
         </>
       ) : null}
 
-      {loadedPhotos ? <>
-      <View style={s.photoHeader}>
-        <Text style={s.sectionTitleInline}>Zdjęcia postępu</Text>
-        {progressPhotos.length > 0 ? (
-          <Pressable accessibilityRole="button" style={({ pressed }) => [s.photoAdd, pressed && s.pressed]} onPress={onAddPhoto}>
-            <Icon name="camera" size={16} color={colors.accent} />
-            <Text style={s.photoAddText}>Dodaj</Text>
-          </Pressable>
-        ) : null}
-      </View>
-
-      {progressPhotos.length > 0 ? (
-        <View style={s.photoGrid}>
-          {progressPhotos.map((photo) => (
-            <Card key={photo.id} style={s.photoCard}>
-              <Image source={{ uri: photo.uri }} style={s.photoImage} />
-              <View style={s.photoMeta}>
-                <View style={s.photoMetaText}>
-                  <Text style={s.photoAngle}>{angleLabel(photo.angle)}</Text>
-                  <Text style={s.photoDate}>
-                    {formatDDMM(photo.createdAt)}
-                    {photo.weightKg ? ` · ${formatDecimal(photo.weightKg, 1)} kg` : ""}
-                  </Text>
-                </View>
-                <IconButton icon="trash" label={`Usuń zdjęcie: ${angleLabel(photo.angle)}`} onPress={() => onDeletePhoto(photo.id)} />
-              </View>
-            </Card>
-          ))}
-        </View>
-      ) : (
-        <Pressable accessibilityRole="button" style={({ pressed }) => [s.emptyPhotos, pressed && s.pressed]} onPress={onAddPhoto}>
-          <View style={s.emptyIcon}>
-            <Icon name="image" size={26} color={colors.accent} />
+      {loadedPhotos ? (
+        <>
+          <View style={s.photoHeader}>
+            <Text style={s.sectionTitleInline}>Zdjęcia postępu</Text>
+            {progressPhotos.length > 0 ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Dodaj zdjęcie postępu"
+                style={({ pressed }) => [s.photoAdd, pressed && sh.pressed]}
+                onPress={onAddPhoto}
+              >
+                <Icon name="camera" size={16} color={colors.accent} />
+                <Text style={s.photoAddText}>Dodaj</Text>
+              </Pressable>
+            ) : null}
           </View>
-          <Text style={s.emptyTitle}>Dodaj pierwsze zdjęcie</Text>
-          <Text style={s.emptyText}>Zdjęcia co 2–4 tygodnie pokazują zmiany, których nie widać na wadze.</Text>
-        </Pressable>
-      )}
-      </> : null}
+
+          {progressPhotos.length > 0 ? (
+            <View style={s.photoGrid}>
+              {progressPhotos.map((photo) => (
+                <Card key={photo.id} style={s.photoCard}>
+                  <Image source={{ uri: photo.uri }} style={s.photoImage} />
+                  <View style={s.photoMeta}>
+                    <View style={s.photoMetaText}>
+                      <Text style={s.photoAngle}>{angleLabel(photo.angle)}</Text>
+                      <Text style={s.photoDate}>
+                        {formatDDMM(photo.createdAt)}
+                        {photo.weightKg ? ` · ${formatDecimal(photo.weightKg, 1)} kg` : ""}
+                      </Text>
+                    </View>
+                    <IconButton icon="trash" label={`Usuń zdjęcie: ${angleLabel(photo.angle)}`} onPress={() => onDeletePhoto(photo.id)} />
+                  </View>
+                </Card>
+              ))}
+            </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Dodaj pierwsze zdjęcie postępu"
+              style={({ pressed }) => [s.emptyPhotos, pressed && sh.pressed]}
+              onPress={onAddPhoto}
+            >
+              <View style={s.emptyIcon}>
+                <Icon name="image" size={26} color={colors.accent} />
+              </View>
+              <Text style={s.emptyTitle}>Dodaj pierwsze zdjęcie</Text>
+              <Text style={s.emptyText}>Zdjęcia co 2–4 tygodnie pokazują zmiany, których nie widać na wadze.</Text>
+            </Pressable>
+          )}
+        </>
+      ) : null}
     </ScrollView>
   );
 };
 
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: space.xl, paddingTop: space.xl },
-  pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
-  eyebrow: { ...typography.stat, color: colors.accent },
-  title: { ...typography.title, color: colors.text, marginBottom: 18, marginTop: 4 },
 
   card: { marginBottom: space.md, padding: space.lg },
   cardTop: { alignItems: "flex-start", flexDirection: "row", justifyContent: "space-between", marginBottom: 14 },
@@ -224,7 +243,7 @@ const s = StyleSheet.create({
   delta: { ...typography.label, marginTop: 5 },
   deltaMuted: { ...typography.caption, color: colors.mutedMid, marginTop: 5, maxWidth: 200 },
   addButton: { alignItems: "center", backgroundColor: colors.accent, borderRadius: radius.pill, flexDirection: "row", gap: 6, height: 40, paddingHorizontal: 16 },
-  addButtonText: { ...typography.label, color: colors.warmBlack, fontSize: 14 },
+  addButtonText: { ...typography.labelLg, color: colors.warmBlack },
 
   emptyWeight: { alignItems: "center", gap: 10, paddingVertical: 8 },
   emptyIcon: { alignItems: "center", backgroundColor: colors.accentA, borderRadius: 26, height: 52, justifyContent: "center", width: 52 },
@@ -234,7 +253,7 @@ const s = StyleSheet.create({
   stats: { flexDirection: "row", gap: space.sm, marginBottom: space.lg },
   stat: { borderRadius: radius.md, flex: 1, gap: 4, padding: 14 },
   statLabel: { ...typography.micro, color: colors.mutedMid },
-  statValue: { ...typography.section, fontSize: 17, fontVariant: ["tabular-nums"] },
+  statValue: { ...typography.section, fontVariant: ["tabular-nums"] },
 
   sectionTitle: { ...typography.section, color: colors.text, marginTop: space.sm },
   sectionTitleInline: { ...typography.section, color: colors.text },
@@ -244,7 +263,7 @@ const s = StyleSheet.create({
   historyRow: { alignItems: "center", flexDirection: "row", gap: 10, minHeight: 52, paddingLeft: 16, paddingRight: 8 },
   historyBorder: { borderTopColor: colors.border, borderTopWidth: 1 },
   historyDate: { ...typography.caption, color: colors.mutedMid, flex: 1 },
-  historyWeight: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
+  historyWeight: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
   historyDiff: { ...typography.micro, color: colors.mutedMid, fontVariant: ["tabular-nums"], minWidth: 58, textAlign: "right" },
   historyMore: { alignItems: "center", borderTopColor: colors.border, borderTopWidth: 1, justifyContent: "center", minHeight: 46 },
   historyMoreText: { ...typography.label, color: colors.accent },

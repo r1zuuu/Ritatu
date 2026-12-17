@@ -4,6 +4,7 @@ import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../theme/colors";
 import { radius } from "../theme/layout";
+import { duration } from "../theme/motion";
 import { typography } from "../theme/typography";
 
 type ToastOptions = {
@@ -41,8 +42,8 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
       {toast ? (
         <Animated.View
           key={toast.id}
-          entering={FadeInDown.duration(200)}
-          exiting={FadeOutDown.duration(160)}
+          entering={FadeInDown.duration(duration.enter)}
+          exiting={FadeOutDown.duration(duration.exit)}
           style={[s.wrap, { bottom: insets.bottom + ABOVE_TAB_BAR }]}
         >
           <View style={s.toast} accessibilityLiveRegion="polite">
@@ -50,7 +51,8 @@ export const ToastProvider = ({ children }: PropsWithChildren) => {
             {toast.action ? (
               <Pressable
                 accessibilityRole="button"
-                hitSlop={10}
+                accessibilityLabel={toast.action.label}
+                hitSlop={14}
                 onPress={() => {
                   toast.action?.onPress();
                   setToast(null);
@@ -89,5 +91,5 @@ const s = StyleSheet.create({
     shadowRadius: 14,
   },
   text: { ...typography.caption, color: colors.text, flex: 1 },
-  action: { ...typography.label, color: colors.accent, fontSize: 14 },
+  action: { ...typography.labelLg, color: colors.accent },
 });

@@ -6,6 +6,7 @@ import { SECTIONS, getSectionByTime, isSection, type Section } from "../core/sec
 import type { Confidence, MealDraft, VisionItem } from "../data/types";
 import { colors } from "../theme/colors";
 import { radius, space } from "../theme/layout";
+import { sh } from "../theme/sharedStyles";
 import { fontFamilies, typography } from "../theme/typography";
 import { Button } from "./Button";
 import { FavoriteButton } from "./FavoriteButton";
@@ -302,7 +303,7 @@ export const MacroConfirmSheet = ({
                       accessibilityLabel={`Usuń ${it.name}`}
                       hitSlop={8}
                       disabled={Boolean(busy)}
-                      style={({ pressed }) => [s.itemRemove, pressed && s.pressed]}
+                      style={({ pressed }) => [s.itemRemove, pressed && sh.pressed]}
                       onPress={() => removeItem(index)}
                     >
                       <Icon name="x" size={18} color={colors.mutedMid} />
@@ -365,7 +366,8 @@ export const MacroConfirmSheet = ({
           ) : (
             <Pressable
               accessibilityRole="button"
-              style={({ pressed }) => [s.refineHint, pressed && s.pressed]}
+              accessibilityLabel="Popraw z AI"
+              style={({ pressed }) => [s.refineHint, pressed && sh.pressed]}
               onPress={() => setRefineOpen(true)}
               disabled={Boolean(busy)}
             >
@@ -378,7 +380,8 @@ export const MacroConfirmSheet = ({
         {isEditing && onDelete ? (
           <Pressable
             accessibilityRole="button"
-            style={({ pressed }) => [s.deleteRow, pressed && s.pressed]}
+            accessibilityLabel="Usuń posiłek"
+            style={({ pressed }) => [s.deleteRow, pressed && sh.pressed]}
             disabled={Boolean(busy)}
             onPress={() => void run("delete", onDelete)}
           >
@@ -417,9 +420,8 @@ const s = StyleSheet.create({
   content: { gap: space.md, paddingBottom: space.lg, paddingHorizontal: space.xl },
   flex: { flex: 1 },
   row: { flexDirection: "row", gap: 10 },
-  pressed: { opacity: 0.6 },
 
-  nameRow: { alignItems: "center", flexDirection: "row", gap: 12 },
+  nameRow: { alignItems: "center", flexDirection: "row", gap: space.md },
   nameInput: { ...typography.headline, color: colors.text, flex: 1, padding: 0 },
   chip: {
     alignItems: "center",
@@ -453,7 +455,7 @@ const s = StyleSheet.create({
   macroHead: { alignItems: "center", flexDirection: "row", gap: 5 },
   macroDot: { borderRadius: 3, height: 6, width: 6 },
   macroLabel: { ...typography.micro, color: colors.mutedMid },
-  macroValue: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
+  macroValue: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
 
   sectionLabel: { ...typography.stat, color: colors.mutedMid, marginTop: 4 },
   sectionLabelTight: { ...typography.stat, color: colors.mutedMid },
@@ -479,7 +481,7 @@ const s = StyleSheet.create({
     ...typography.body,
     backgroundColor: colors.surface,
     borderColor: colors.borderMid,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     borderWidth: 1,
     color: colors.text,
     fontVariant: ["tabular-nums"],
@@ -500,7 +502,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  amountLabel: { ...typography.label, color: colors.mutedMid, fontSize: 14 },
+  amountLabel: { ...typography.labelLg, color: colors.mutedMid },
   amountField: { alignItems: "center", flexDirection: "row", gap: 6 },
   amountInput: {
     color: colors.text,
@@ -513,13 +515,13 @@ const s = StyleSheet.create({
   },
 
   refineHint: { alignItems: "center", alignSelf: "center", flexDirection: "row", gap: 6, minHeight: 44 },
-  refineHintText: { ...typography.label, color: colors.accent, fontSize: 13 },
+  refineHintText: { ...typography.labelLg, color: colors.accent },
   refineBox: { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.control, borderWidth: 1, gap: 10, padding: 14 },
   refineInput: {
     ...typography.body,
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     borderWidth: 1,
     color: colors.text,
     minHeight: 72,
@@ -530,7 +532,7 @@ const s = StyleSheet.create({
   refineLoadingText: { ...typography.caption, color: colors.mutedMid },
 
   deleteRow: { alignItems: "center", alignSelf: "center", flexDirection: "row", gap: 6, minHeight: 44, paddingHorizontal: 12 },
-  deleteText: { ...typography.label, color: colors.danger, fontSize: 14 },
+  deleteText: { ...typography.labelLg, color: colors.danger },
 
   footer: {
     borderTopColor: colors.border,

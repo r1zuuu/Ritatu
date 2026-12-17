@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet } from "react-native";
 import { colors } from "../theme/colors";
+import { radius } from "../theme/layout";
 import { sh } from "../theme/sharedStyles";
 import { Icon, type IconName } from "./Icon";
 
@@ -20,7 +21,7 @@ export const IconButton = ({ icon, label, onPress, tone = "default", disabled = 
     style={({ pressed }) => [
       styles.button,
       tone === "accent" && styles.accent,
-      disabled && styles.disabled,
+      disabled && sh.disabled,
       !disabled && pressed && sh.pressed,
     ]}
   >
@@ -35,7 +36,7 @@ export const IconButton = ({ icon, label, onPress, tone = "default", disabled = 
 const styles = StyleSheet.create({
   button: {
     alignItems: "center",
-    borderRadius: 10,
+    borderRadius: radius.sm,
     height: 36,
     justifyContent: "center",
     width: 36,
@@ -43,5 +44,4 @@ const styles = StyleSheet.create({
   accent: {
     backgroundColor: colors.accentA,
   },
-  disabled: { opacity: 0.4 },
 });

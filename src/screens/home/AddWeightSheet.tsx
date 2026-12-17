@@ -5,6 +5,7 @@ import { Sheet } from "../../components/Sheet";
 import { formatDecimal, parseDecimal } from "../../core/numberFormat";
 import { colors } from "../../theme/colors";
 import { radius, space } from "../../theme/layout";
+import { sh } from "../../theme/sharedStyles";
 import { typography } from "../../theme/typography";
 
 type Props = {
@@ -67,7 +68,7 @@ export const AddWeightSheet = ({ visible, lastWeight, replacesToday, onClose, on
               key={delta}
               accessibilityRole="button"
               accessibilityLabel={`${delta > 0 ? "Dodaj" : "Odejmij"} ${Math.abs(delta)} kg`}
-              style={({ pressed }) => [s.control, pressed && s.pressed]}
+              style={({ pressed }) => [s.control, pressed && sh.pressed]}
               onPress={() => change(delta)}
             >
               <Text style={s.controlText}>{delta > 0 ? "+" : "−"}{formatDecimal(Math.abs(delta), 1)}</Text>
@@ -99,6 +100,5 @@ const s = StyleSheet.create({
     height: 48,
     justifyContent: "center",
   },
-  controlText: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
-  pressed: { opacity: 0.7 },
+  controlText: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
 });

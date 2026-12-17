@@ -16,6 +16,7 @@ import { useMeals } from "../providers/MealsProvider";
 import { lookupProductByBarcode, type ProductLookupResult } from "../services/openFoodFactsService";
 import { colors } from "../theme/colors";
 import { radius, space } from "../theme/layout";
+import { sh } from "../theme/sharedStyles";
 import { typography } from "../theme/typography";
 
 type LookupError = Extract<ProductLookupResult, { ok: false }>;
@@ -138,7 +139,7 @@ export const BarcodeScanScreen = () => {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Wróć"
-      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.iconButton, pressed && sh.pressed]}
       onPress={() => router.back()}
     >
       <Icon name="chevron-left" size={22} color={colors.text} />
@@ -204,7 +205,7 @@ export const BarcodeScanScreen = () => {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={torch ? "Wyłącz latarkę" : "Włącz latarkę"}
-            style={({ pressed }) => [styles.iconButton, torch && styles.torchOn, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.iconButton, torch && styles.torchOn, pressed && sh.pressed]}
             onPress={() => setTorch((v) => !v)}
           >
             <Icon name={torch ? "flash-on" : "flash-off"} size={20} color={torch ? colors.warmBlack : colors.text} />
@@ -265,7 +266,7 @@ const CORNER = 40;
 
 const styles = StyleSheet.create({
   wrap: { backgroundColor: colors.background, flex: 1 },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(8,7,5,0.35)" },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0,0,0,0.35)" },
   content: { flex: 1, justifyContent: "space-between", paddingHorizontal: space.xl },
   header: { alignItems: "center", flexDirection: "row", gap: 12 },
   headerText: { flex: 1 },
@@ -280,7 +281,6 @@ const styles = StyleSheet.create({
     width: 44,
   },
   torchOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-  pressed: { opacity: 0.86, transform: [{ scale: 0.96 }] },
   eyebrow: { ...typography.stat, color: colors.accentHover },
   title: { ...typography.headline, color: colors.text },
 
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
   cornerBottomRight: { borderBottomRightRadius: 18, borderBottomWidth: 4, borderRightWidth: 4, bottom: 0, right: 0 },
 
   panel: {
-    backgroundColor: "rgba(24,20,16,0.94)",
+    backgroundColor: "rgba(20,21,22,0.94)",
     borderColor: colors.borderMid,
     borderRadius: radius.lg,
     borderWidth: 1,

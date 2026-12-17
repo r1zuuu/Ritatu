@@ -17,6 +17,7 @@ import type { ActivityLevel, DateValidationResult, Gender, GoalPace, GoalType, U
 import { useUserProfile } from "../providers/UserProfileProvider";
 import { colors } from "../theme/colors";
 import { radius } from "../theme/layout";
+import { sh } from "../theme/sharedStyles";
 import { typography } from "../theme/typography";
 
 type StepKey = "gender" | "weight" | "height" | "age" | "goal" | "pace" | "activity" | "target";
@@ -258,7 +259,7 @@ export const OnboardingScreen = () => {
           accessibilityLabel={stepIndex === 0 && editing ? "Anuluj" : "Wstecz"}
           disabled={stepIndex === 0 && !editing}
           onPress={goBack}
-          style={({ pressed }) => [styles.back, stepIndex === 0 && !editing && styles.hidden, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.back, stepIndex === 0 && !editing && styles.hidden, pressed && sh.pressed]}
         >
           <Icon name={stepIndex === 0 && editing ? "x" : "chevron-left"} size={22} color={colors.text} />
         </Pressable>
@@ -371,7 +372,7 @@ export const OnboardingScreen = () => {
                       key={String(months)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                      style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && styles.pressedLight]}
+                      style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && sh.pressed]}
                       onPress={() => { setDateTouched(true); setValue("targetMonths", months); }}
                     >
                       <Text style={[styles.chipText, active && styles.chipTextActive]}>
@@ -455,10 +456,10 @@ function NumberStep({
         <Text style={styles.unit}>{unit}</Text>
       </View>
       <View style={styles.adjustRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Zmniejsz" style={({ pressed }) => [styles.adjust, pressed && styles.pressed]} onPress={() => onAdjust(-step)}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Zmniejsz" style={({ pressed }) => [styles.adjust, pressed && sh.pressed]} onPress={() => onAdjust(-step)}>
           <Icon name="minus" size={24} color={colors.text} />
         </Pressable>
-        <Pressable accessibilityRole="button" accessibilityLabel="Zwiększ" style={({ pressed }) => [styles.adjust, styles.adjustActive, pressed && styles.pressed]} onPress={() => onAdjust(step)}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Zwiększ" style={({ pressed }) => [styles.adjust, styles.adjustActive, pressed && sh.pressed]} onPress={() => onAdjust(step)}>
           <Icon name="plus" size={24} color={colors.warmBlack} />
         </Pressable>
       </View>
@@ -483,7 +484,7 @@ function ChoiceCard({
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: active }}
-      style={({ pressed }) => [styles.choice, active && styles.choiceActive, pressed && styles.pressedLight]}
+      style={({ pressed }) => [styles.choice, active && styles.choiceActive, pressed && sh.pressed]}
       onPress={onPress}
     >
       {icon ? (
@@ -528,7 +529,7 @@ const styles = StyleSheet.create({
   choiceActive: { backgroundColor: colors.accentA, borderColor: colors.accent },
   choiceIcon: { alignItems: "center", backgroundColor: colors.surface, borderRadius: radius.control, height: 42, justifyContent: "center", width: 42 },
   choiceText: { flex: 1 },
-  choiceLabel: { ...typography.section, color: colors.text, fontSize: 17 },
+  choiceLabel: { ...typography.section, color: colors.text },
   choiceSubtitle: { ...typography.caption, color: colors.mutedMid, marginTop: 2 },
   radio: { alignItems: "center", borderColor: colors.borderMid, borderRadius: 11, borderWidth: 2, height: 22, justifyContent: "center", width: 22 },
   radioActive: { backgroundColor: colors.accent, borderColor: colors.accent },
@@ -549,7 +550,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderColor: colors.borderMid, borderRadius: radius.pill, borderWidth: 1, justifyContent: "center", minHeight: 40, paddingHorizontal: 14 },
   chipActive: { backgroundColor: colors.accentA, borderColor: colors.accent },
-  chipText: { ...typography.label, color: colors.mutedMid, fontSize: 13 },
+  chipText: { ...typography.labelLg, color: colors.mutedMid },
   chipTextActive: { color: colors.accent },
   helper: { ...typography.caption, color: colors.mutedMid },
   notice: { alignItems: "flex-start", backgroundColor: colors.greenA, borderRadius: radius.control, flexDirection: "row", gap: 10, padding: 12 },
@@ -563,6 +564,4 @@ const styles = StyleSheet.create({
   previewValue: { ...typography.section, color: colors.text, fontVariant: ["tabular-nums"], marginTop: 2 },
   footer: { gap: 10, paddingHorizontal: 22, paddingTop: 12 },
   error: { ...typography.caption, color: colors.danger },
-  pressed: { opacity: 0.86, transform: [{ scale: 0.96 }] },
-  pressedLight: { opacity: 0.8 },
 });

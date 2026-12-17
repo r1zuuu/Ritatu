@@ -25,7 +25,6 @@ export const spring = { damping: 30, stiffness: 200, mass: 1 } as const;
 
 // A content block arriving on a screen. `index` staggers the first few blocks
 // by 40 ms; later ones arrive together so a long screen does not crawl in.
-export const enter = (index = 0) =>
-  FadeInDown.duration(duration.enter)
-    .delay(Math.min(index, 4) * 40)
-    .easing(easing.enter);
+// No custom curve here: entering animations with a bezier easing stalled half
+// faded in the web build, the default curve runs everywhere.
+export const enter = (index = 0) => FadeInDown.duration(duration.enter).delay(Math.min(index, 4) * 40);

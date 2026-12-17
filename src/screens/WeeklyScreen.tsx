@@ -2,8 +2,6 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, {
-  Easing,
-  FadeInDown,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -15,6 +13,7 @@ import { Card } from "../components/Card";
 import { Icon } from "../components/Icon";
 import { IconButton } from "../components/IconButton";
 import { Screen } from "../components/Screen";
+import { ScreenHeader } from "../components/ScreenHeader";
 import { addDays, daysFromToday, startOfDay, startOfWeek, toDateKey } from "../core/date";
 import { goalStatus, isDayCounted, round } from "../core/macroCalculator";
 import { getDayTotals, getFirstMealDate, type DayTotals } from "../data/mealRepository";
@@ -23,6 +22,8 @@ import { useMeals } from "../providers/MealsProvider";
 import { useUserProfile } from "../providers/UserProfileProvider";
 import { colors } from "../theme/colors";
 import { radius, space } from "../theme/layout";
+import { duration, easing, enter } from "../theme/motion";
+import { sh } from "../theme/sharedStyles";
 import { typography } from "../theme/typography";
 
 const DAY_LABELS = ["pn", "wt", "śr", "cz", "pt", "sb", "nd"];
@@ -47,7 +48,7 @@ const dayWord = (n: number) => (n === 1 ? "dzień" : "dni");
 function WeeklyBar({ pct, color, delay }: { pct: number; color: string; delay: number }) {
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withDelay(delay, withTiming(Math.max(pct, 0.04), { duration: 600, easing: Easing.out(Easing.cubic) }));
+    p.value = withDelay(delay, withTiming(Math.max(pct, 0.04), { duration: duration.fill, easing: easing.standard }));
   }, [delay, p, pct]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.value) * BAR_H }] }));
   return <Animated.View style={[s.barFill, { backgroundColor: color }, style]} />;
@@ -204,22 +205,22 @@ export const WeeklyScreen = () => {
         contentContainerStyle={[s.scroll, { paddingBottom: space.xxl }]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={s.header}>
-          <View style={s.headerText}>
-            <Text style={s.eyebrow}>Statystyki</Text>
-            <Text style={s.title}>{weekTitle(weekOffset)}</Text>
-            <Text style={s.subtitle}>{weekRange(monday)}</Text>
-          </View>
-          <View style={s.weekNav}>
-            <IconButton icon="chevron-left" label="Poprzedni tydzień" disabled={atEarliestWeek} onPress={() => setWeekOffset((w) => w - 1)} />
-            <IconButton
-              icon="chevron-right"
-              label="Następny tydzień"
-              disabled={weekOffset >= 0}
-              onPress={() => setWeekOffset((w) => Math.min(w + 1, 0))}
-            />
-          </View>
-        </View>
+        <ScreenHeader
+          eyebrow="Statystyki"
+          title={weekTitle(weekOffset)}
+          subtitle={weekRange(monday)}
+          right={
+            <View style={s.weekNav}>
+              <IconButton icon="chevron-left" label="Poprzedni tydzień" disabled={atEarliestWeek} onPress={() => setWeekOffset((w) => w - 1)} />
+              <IconButton
+                icon="chevron-right"
+                label="Następny tydzień"
+                disabled={weekOffset >= 0}
+                onPress={() => setWeekOffset((w) => Math.min(w + 1, 0))}
+              />
+            </View>
+          }
+        />
 
         {days === null ? (
           <View style={s.loader}>
@@ -227,7 +228,7 @@ export const WeeklyScreen = () => {
           </View>
         ) : (
           <>
-            <Animated.View entering={FadeInDown.duration(320)}>
+            <Animated.View entering={enter(0)}>
               <Card variant="hero" style={s.chartCard}>
                 <View style={s.chartHead}>
                   <Text style={s.cardEyebrow}>Kalorie dziennie</Text>
@@ -240,7 +241,7 @@ export const WeeklyScreen = () => {
                       disabled={day.isFuture}
                       accessibilityRole="button"
                       accessibilityLabel={`${DAY_LABELS[i]}, ${round(day.kcal)} kcal. Otwórz w dzienniku`}
-                      style={({ pressed }) => [s.col, pressed && s.colPressed]}
+                      style={({ pressed }) => [s.col, pressed && sh.pressed]}
                       onPress={() => openDay(day.date)}
                     >
                       <Text style={s.barValue} numberOfLines={1}>
@@ -287,7 +288,7 @@ export const WeeklyScreen = () => {
             ) : (
               <>
                 {goalKcal && completedDays.length > 0 ? (
-                  <Animated.View entering={FadeInDown.delay(60).duration(320)}>
+                  <Animated.View entering={enter(1)}>
                     <Card style={s.card}>
                       <Text style={s.cardEyebrow}>Średnia dzienna</Text>
                       <View style={s.avgRow}>
@@ -313,7 +314,7 @@ export const WeeklyScreen = () => {
                 ) : null}
 
                 {(goalProtein || goalCarbs || goalFat) && completedDays.length > 0 ? (
-                  <Animated.View entering={FadeInDown.delay(100).duration(320)}>
+                  <Animated.View entering={enter(2)}>
                     <Card style={s.card}>
                       <Text style={s.cardEyebrow}>Makra średnio dziennie</Text>
                       <View style={s.macroStack}>
@@ -326,7 +327,7 @@ export const WeeklyScreen = () => {
                 ) : null}
 
                 {insights.length > 0 ? (
-                  <Animated.View entering={FadeInDown.delay(140).duration(320)}>
+                  <Animated.View entering={enter(3)}>
                     <Card style={s.card}>
                       <Text style={s.cardEyebrow}>Do poprawy</Text>
                       <View style={s.insightList}>
@@ -343,7 +344,7 @@ export const WeeklyScreen = () => {
                   </Animated.View>
                 ) : null}
 
-                <Animated.View entering={FadeInDown.delay(180).duration(320)} style={s.pillsRow}>
+                <Animated.View entering={enter(4)} style={s.pillsRow}>
                   {goalKcal ? (
                     <Card style={s.pill}>
                       <Text style={s.pillVal}>{countedDays.length > 0 ? `${metDays.length}/${countedDays.length}` : "–"}</Text>
@@ -375,12 +376,7 @@ export const WeeklyScreen = () => {
 
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: space.xl, paddingTop: space.xl },
-  header: { alignItems: "flex-start", flexDirection: "row", justifyContent: "space-between", paddingBottom: 18 },
-  headerText: { flex: 1, gap: 4 },
-  eyebrow: { ...typography.stat, color: colors.accent },
-  title: { ...typography.title, color: colors.text },
-  subtitle: { ...typography.caption, color: colors.mutedMid },
-  weekNav: { flexDirection: "row", gap: 6, marginTop: 18 },
+  weekNav: { flexDirection: "row", gap: 6 },
   loader: { alignItems: "center", paddingVertical: 60 },
 
   chartCard: { marginBottom: space.md, padding: space.lg, paddingBottom: space.md },
@@ -388,17 +384,16 @@ const s = StyleSheet.create({
   goalNote: { ...typography.micro, color: colors.mutedMid },
   chartCols: { flexDirection: "row", gap: 6 },
   col: { alignItems: "center", flex: 1, gap: 6 },
-  colPressed: { opacity: 0.6 },
   barValue: { ...typography.micro, color: colors.mutedMid, fontVariant: ["tabular-nums"], height: 14 },
   barTrack: {
     backgroundColor: colors.surfaceAlt,
-    borderRadius: 6,
+    borderRadius: radius.xs,
     height: BAR_H,
     overflow: "hidden",
     width: "100%",
   },
   barFuture: { opacity: 0.3 },
-  barFill: { borderRadius: 6, height: BAR_H, width: "100%" },
+  barFill: { borderRadius: radius.xs, height: BAR_H, width: "100%" },
   // Drawn per column, so the gaps between bars make it read as a dashed line.
   goalLine: { backgroundColor: colors.accent, height: 2, left: 0, opacity: 0.55, position: "absolute", right: 0 },
   legendLine: { backgroundColor: colors.accent, borderRadius: 1, height: 2, opacity: 0.7, width: 12 },

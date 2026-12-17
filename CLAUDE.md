@@ -80,9 +80,12 @@ Local results (custom products + `FOOD_DB`) always come first; Open Food Facts r
 - User-facing errors are short Polish messages; details go to `console.warn`
 
 ### Theme and UI
-- `src/theme/colors.ts` — warm dark palette. `muted` is the floor for readable text (≥4.5:1 on every surface); `dangerA`/`greenA` tints, `scrim`
-- `src/theme/typography.ts` — Inter for all UI text (`display`, `title`, `headline`, `section`, `body`, `caption`, `label`, `micro` ≥ 11 px); Barlow Light only for short uppercase eyebrows (`stat`)
-- `src/theme/layout.ts` — `radius` (incl. `control: 14`), `space`, `shadow`
+- `src/theme/colors.ts` — neutral dark palette. `muted` is the floor for readable text (≥4.5:1 on every surface); `dangerA`/`greenA` tints, `scrim`
+- `src/theme/typography.ts` — Inter for all UI text (`display`, `title`, `headline`, `section`, `bodyStrong`, `body`, `labelLg`, `caption`, `label`, `micro` ≥ 11 px); Barlow Light only for short uppercase eyebrows (`stat`)
+- `src/theme/layout.ts` — `radius` (incl. `xs: 6`, `control: 14`), `space`. No shadows: depth is a lighter surface plus a hairline (`Card` variants `flat` / `elevated` / `hero`)
+- `src/theme/motion.ts` — every animation number: `duration`, `easing`, `spring`, and `enter(index)` for content blocks. No local durations or delays in screens
+- `src/theme/sharedStyles.ts` — the only pressed/disabled looks: `sh.pressed` (buttons, chips, icons), `sh.rowPressed` (full-width rows), `sh.disabled`
+- `src/components/ScreenHeader.tsx` — eyebrow + title (+ subtitle, right slot) for tab screens
 - One control per job: `Button`, `FormField`, `SegmentedControl`, `Sheet` (use `height="fit"` for content-sized sheets), `Toast` (`useToast()`, optional undo action)
 - Charts: `react-native-gifted-charts` on `react-native-svg` (`src/screens/home/WeightChart.tsx`, trend from `src/core/weightTrend.ts`); the diary calorie ring is plain SVG animated with reanimated `useAnimatedProps`
 - Meal photos are scaled to 1280 px with `expo-image-manipulator` before they are sent to the model

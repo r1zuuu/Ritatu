@@ -2,12 +2,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { Icon } from "../components/Icon";
 import type { IconName } from "../components/Icon";
 import { Screen } from "../components/Screen";
+import { ScreenHeader } from "../components/ScreenHeader";
 import { calculateKcal, round } from "../core/macroCalculator";
 import { formatDecimal } from "../core/numberFormat";
 import { exportDaysCsv, exportMealsCsv } from "../data/csvExport";
@@ -25,6 +26,8 @@ import { useAuth } from "../providers/AuthProvider";
 import { useUserProfile } from "../providers/UserProfileProvider";
 import { colors } from "../theme/colors";
 import { radius, space } from "../theme/layout";
+import { enter } from "../theme/motion";
+import { sh } from "../theme/sharedStyles";
 import { fontFamilies, typography } from "../theme/typography";
 
 const GOAL_LABEL: Record<GoalType, string> = { lose: "Redukcja", maintain: "Utrzymanie", gain: "Budowa masy" };
@@ -193,10 +196,9 @@ export const ProfileScreen = () => {
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
       >
-        <Text style={s.eyebrow}>Profil</Text>
-        <Text style={s.title}>Ty i Twoje cele</Text>
+        <ScreenHeader eyebrow="Profil" title="Ty i Twoje cele" />
 
-        <Animated.View entering={FadeInDown.duration(320)}>
+        <Animated.View entering={enter(0)}>
           <Card style={s.dataCard}>
             {dataRows.map(([label, value], i) => (
               <View key={label} style={[s.dataRow, i > 0 && s.dataRowBorder]}>
@@ -206,7 +208,8 @@ export const ProfileScreen = () => {
             ))}
             <Pressable
               accessibilityRole="button"
-              style={({ pressed }) => [s.editRow, pressed && s.rowPressed]}
+              accessibilityLabel="Edytuj dane i przelicz cele"
+              style={({ pressed }) => [s.editRow, pressed && sh.rowPressed]}
               onPress={() => router.push({ pathname: "/onboarding", params: { edit: "1" } })}
             >
               <Icon name="edit" size={18} color={colors.accent} />
@@ -217,7 +220,7 @@ export const ProfileScreen = () => {
         </Animated.View>
 
         <Text style={s.sectionLabel}>Cele dzienne</Text>
-        <Animated.View entering={FadeInDown.delay(60).duration(320)} style={s.goalGrid}>
+        <Animated.View entering={enter(1)} style={s.goalGrid}>
           <GoalTile label="Kalorie" unit="kcal" value={kcal} onChangeText={setKcal} color={colors.accent} />
           <GoalTile label="Białko" unit="g" value={protein} onChangeText={setProtein} color={colors.protein} />
           <GoalTile label="Węglowodany" unit="g" value={carbs} onChangeText={setCarbs} color={colors.carbs} />
@@ -233,16 +236,16 @@ export const ProfileScreen = () => {
           <View style={s.thresholdHead}>
             <Text style={s.thresholdTitle}>Próg liczenia dnia</Text>
             <View style={s.thresholdInputRow}>
-            <TextInput
-              accessibilityLabel="Próg liczenia dnia w kcal"
-              style={s.thresholdInput}
-              value={minKcal}
-              onChangeText={setMinKcal}
-              keyboardType="number-pad"
-              placeholder="brak"
-              placeholderTextColor={colors.muted}
-              selectTextOnFocus
-            />
+              <TextInput
+                accessibilityLabel="Próg liczenia dnia w kcal"
+                style={s.thresholdInput}
+                value={minKcal}
+                onChangeText={setMinKcal}
+                keyboardType="number-pad"
+                placeholder="brak"
+                placeholderTextColor={colors.muted}
+                selectTextOnFocus
+              />
               <Text style={s.tileUnit}>kcal</Text>
             </View>
           </View>
@@ -264,8 +267,9 @@ export const ProfileScreen = () => {
 
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Dla dewelopera"
           accessibilityState={{ expanded: devOpen }}
-          style={s.devToggle}
+          style={({ pressed }) => [s.devToggle, pressed && sh.pressed]}
           onPress={() => setDevOpen((v) => !v)}
         >
           <Text style={s.sectionLabelInline}>Dla dewelopera</Text>
@@ -320,7 +324,8 @@ function ToolRow({
   return (
     <Pressable
       accessibilityRole="button"
-      style={({ pressed }) => [s.toolRow, first && s.toolRowFirst, pressed && s.rowPressed]}
+      accessibilityLabel={label}
+      style={({ pressed }) => [s.toolRow, first && s.toolRowFirst, pressed && sh.rowPressed]}
       onPress={onPress}
     >
       <View style={[s.toolIconWrap, danger && s.toolIconDanger]}>
@@ -334,9 +339,6 @@ function ToolRow({
 
 const s = StyleSheet.create({
   scroll: { paddingHorizontal: space.xl, paddingTop: space.xl },
-  eyebrow: { ...typography.stat, color: colors.accent },
-  title: { ...typography.title, color: colors.text, marginBottom: 18, marginTop: 4 },
-
   sectionLabel: { ...typography.stat, color: colors.mutedMid, marginBottom: 10, marginTop: 28 },
   sectionLabelInline: { ...typography.stat, color: colors.mutedMid },
 
@@ -344,7 +346,7 @@ const s = StyleSheet.create({
   dataRow: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
   dataRowBorder: { borderTopColor: colors.border, borderTopWidth: 1 },
   dataLabel: { ...typography.caption, color: colors.mutedMid },
-  dataValue: { ...typography.label, color: colors.text, fontSize: 13 },
+  dataValue: { ...typography.labelLg, color: colors.text },
   editRow: {
     alignItems: "center",
     borderTopColor: colors.border,
@@ -354,8 +356,7 @@ const s = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 16,
   },
-  editText: { ...typography.label, color: colors.accent, flex: 1, fontSize: 14 },
-  rowPressed: { backgroundColor: colors.cardHov },
+  editText: { ...typography.labelLg, color: colors.accent, flex: 1 },
 
   goalGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.md, marginBottom: space.md },
   tile: { borderRadius: radius.lg, gap: 10, overflow: "hidden", padding: space.lg, width: "47.5%" },
@@ -376,7 +377,7 @@ const s = StyleSheet.create({
 
   thresholdCard: { gap: 10, marginBottom: space.lg, padding: space.lg },
   thresholdHead: { alignItems: "center", flexDirection: "row", gap: 12, justifyContent: "space-between" },
-  thresholdTitle: { ...typography.label, color: colors.text, flex: 1, fontSize: 14 },
+  thresholdTitle: { ...typography.labelLg, color: colors.text, flex: 1 },
   thresholdBody: { ...typography.caption, color: colors.mutedMid },
   thresholdInputRow: {
     alignItems: "flex-end",
@@ -416,7 +417,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     backgroundColor: colors.card,
     borderColor: colors.borderMid,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     borderWidth: 1,
     height: 34,
     justifyContent: "center",

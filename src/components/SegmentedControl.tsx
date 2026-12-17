@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../theme/colors";
 import { radius } from "../theme/layout";
+import { sh } from "../theme/sharedStyles";
 import { typography } from "../theme/typography";
 
 export type Segment<T extends string> = {
@@ -34,7 +35,7 @@ export const SegmentedControl = <T extends string>({
           disabled={disabled}
           key={item.value}
           onPress={() => onChange(item.value)}
-          style={({ pressed }) => [styles.item, active && styles.active, pressed && !active && styles.pressed]}
+          style={({ pressed }) => [styles.item, active && styles.active, pressed && !active && sh.pressed]}
         >
           <Text numberOfLines={1} style={[styles.label, active && styles.activeLabel]}>{item.label}</Text>
         </Pressable>
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
   },
   item: {
     alignItems: "center",
-    borderRadius: 10,
+    borderRadius: radius.sm,
     flex: 1,
     justifyContent: "center",
     minHeight: 38,
@@ -64,7 +65,6 @@ const styles = StyleSheet.create({
     borderColor: colors.borderMid,
     borderWidth: 1,
   },
-  pressed: { opacity: 0.6 },
   label: {
     ...typography.label,
     color: colors.mutedMid,

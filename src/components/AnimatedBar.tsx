@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withTiming,
 } from "react-native-reanimated";
 import { colors } from "../theme/colors";
+import { duration, easing } from "../theme/motion";
 
 /**
  * Horizontal progress fill that grows from 0 to `pct`% on mount and animates
@@ -34,8 +34,8 @@ export function AnimatedBar({
     w.value = withDelay(
       delay,
       withTiming(Math.max(0, Math.min(pct, 100)), {
-        duration: 650,
-        easing: Easing.out(Easing.cubic),
+        duration: duration.fill,
+        easing: easing.standard,
       }),
     );
   }, [pct, delay, w]);

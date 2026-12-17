@@ -342,7 +342,7 @@ export const AddFoodSheet = ({
                 accessibilityRole="button"
                 accessibilityLabel={`${item.name}, ${rowDetail(item)}${favorite ? ", ulubiony" : ""}`}
                 accessibilityHint={onLongPress ? "Przytrzymaj, aby usunąć" : undefined}
-                style={({ pressed }) => [s.foodRow, index > 0 && s.foodBorder, pressed && s.foodPressed]}
+                style={({ pressed }) => [s.foodRow, index > 0 && s.foodBorder, pressed && sh.rowPressed]}
                 onPress={() => onSelectFood(item)}
                 onLongPress={onLongPress}
               >
@@ -420,16 +420,15 @@ const s = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 14,
   },
-  createCustomText: { ...typography.label, color: colors.accent, fontSize: 14 },
+  createCustomText: { ...typography.labelLg, color: colors.accent },
   list: { flex: 1 },
   listContent: { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.md, borderWidth: 1, overflow: "hidden" },
   listEmpty: { flexGrow: 1 },
   foodRow: { alignItems: "center", flexDirection: "row", gap: 12, minHeight: 60, paddingHorizontal: 14, paddingVertical: 10 },
-  foodPressed: { backgroundColor: colors.cardHov },
   foodBorder: { borderTopColor: colors.border, borderTopWidth: 1 },
-  foodIcon: { alignItems: "center", backgroundColor: colors.surfaceAlt, borderRadius: 10, height: 40, justifyContent: "center", width: 40 },
+  foodIcon: { alignItems: "center", backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, height: 40, justifyContent: "center", width: 40 },
   foodIconFavorite: { backgroundColor: colors.accentA },
-  foodImage: { backgroundColor: colors.surfaceAlt, borderRadius: 10, height: 40, width: 40 },
+  foodImage: { backgroundColor: colors.surfaceAlt, borderRadius: radius.sm, height: 40, width: 40 },
   foodText: { flex: 1, minWidth: 0 },
   foodName: { ...typography.body, color: colors.text, fontFamily: fontFamilies.medium },
   foodDetail: { ...typography.micro, color: colors.mutedMid, fontSize: 12, marginTop: 2 },

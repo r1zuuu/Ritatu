@@ -9,6 +9,7 @@ import { persistProgressPhotoFile } from "../../data/progressPhotoRepository";
 import type { ProgressPhoto, ProgressPhotoAngle } from "../../data/types";
 import { colors } from "../../theme/colors";
 import { radius, space } from "../../theme/layout";
+import { sh } from "../../theme/sharedStyles";
 import { typography } from "../../theme/typography";
 
 const ANGLE_LABELS: Record<ProgressPhotoAngle, string> = { front: "Przód", side: "Bok", back: "Tył", other: "Inne" };
@@ -80,7 +81,8 @@ export const AddProgressPhotoSheet = ({ visible, currentWeight, onClose, onSave 
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Zmień zdjęcie"
-              style={({ pressed }) => [s.change, pressed && s.pressed]}
+              hitSlop={4}
+              style={({ pressed }) => [s.change, pressed && sh.pressed]}
               onPress={() => setUri(null)}
             >
               <Icon name="reset" size={16} color={colors.text} />
@@ -89,11 +91,11 @@ export const AddProgressPhotoSheet = ({ visible, currentWeight, onClose, onSave 
           </View>
         ) : (
           <View style={s.pickRow}>
-            <Pressable accessibilityRole="button" style={({ pressed }) => [s.pick, pressed && s.pressed]} onPress={() => void pick(true)}>
+            <Pressable accessibilityRole="button" style={({ pressed }) => [s.pick, pressed && sh.pressed]} onPress={() => void pick(true)}>
               <Icon name="camera" size={26} color={colors.accent} />
               <Text style={s.pickText}>Zrób zdjęcie</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" style={({ pressed }) => [s.pick, pressed && s.pressed]} onPress={() => void pick(false)}>
+            <Pressable accessibilityRole="button" style={({ pressed }) => [s.pick, pressed && sh.pressed]} onPress={() => void pick(false)}>
               <Icon name="image" size={26} color={colors.accent} />
               <Text style={s.pickText}>Z galerii</Text>
             </Pressable>
@@ -122,7 +124,6 @@ export const AddProgressPhotoSheet = ({ visible, currentWeight, onClose, onSave 
 
 const s = StyleSheet.create({
   wrap: { gap: 12, paddingBottom: space.lg, paddingHorizontal: space.xl },
-  pressed: { opacity: 0.7 },
   pickRow: { flexDirection: "row", gap: 10 },
   pick: {
     alignItems: "center",

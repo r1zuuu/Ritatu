@@ -10,6 +10,7 @@ import { useMeals } from "../../providers/MealsProvider";
 import { useUserProfile } from "../../providers/UserProfileProvider";
 import { colors } from "../../theme/colors";
 import { radius, space } from "../../theme/layout";
+import { sh } from "../../theme/sharedStyles";
 import { typography } from "../../theme/typography";
 
 const WEEKS = 5;
@@ -105,7 +106,7 @@ export const DaysCalendar = () => {
                 disabled={kind === "future"}
                 accessibilityRole="button"
                 accessibilityLabel={`${cell.date.getDate()}, ${KIND_LABEL[kind]}${cell.kcal > 0 ? `, ${round(cell.kcal)} kcal` : ""}`}
-                style={[s.cell, s[kind], cell.isToday && s.today, isSelected && s.cellSelected]}
+                style={({ pressed }) => [s.cell, s[kind], cell.isToday && s.today, isSelected && s.cellSelected, pressed && sh.pressed]}
                 onPress={() => setSelected(isSelected ? null : cell)}
               >
                 {kind === "skipped" ? <View style={s.strike} /> : null}
@@ -127,7 +128,13 @@ export const DaysCalendar = () => {
             {KIND_LABEL[selectedKind]}
             {selectedKind === "skipped" && minKcal ? ` (poniżej ${round(minKcal)})` : ""}
           </Text>
-          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => openInDiary(selected)}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Otwórz dzień w dzienniku"
+            hitSlop={12}
+            style={({ pressed }) => pressed && sh.pressed}
+            onPress={() => openInDiary(selected)}
+          >
             <Text style={s.detailLink}>Otwórz</Text>
           </Pressable>
         </View>
@@ -170,7 +177,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     aspectRatio: 1,
     borderColor: "transparent",
-    borderRadius: 10,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     flex: 1,
     justifyContent: "center",

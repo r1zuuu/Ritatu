@@ -9,6 +9,7 @@ import { formatDecimal, parseDecimal } from "../../core/numberFormat";
 import { isSection, SECTION_GENITIVE } from "../../core/section";
 import { colors } from "../../theme/colors";
 import { radius, space } from "../../theme/layout";
+import { sh } from "../../theme/sharedStyles";
 import { fontFamilies, typography } from "../../theme/typography";
 import type { FoodItem } from "./types";
 
@@ -152,7 +153,8 @@ export const FoodDetailSheet = ({ visible, food: foodProp, section, lastAmounts,
                   key={value}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
-                  style={({ pressed }) => [s.preset, active && s.presetActive, pressed && s.presetPressed]}
+                  hitSlop={4}
+                  style={({ pressed }) => [s.preset, active && s.presetActive, pressed && sh.pressed]}
                   onPress={() => updateAmount(formatDecimal(value, 1))}
                 >
                   <Text style={[s.presetText, active && s.presetTextActive]}>
@@ -198,7 +200,7 @@ const s = StyleSheet.create({
     padding: 10,
   },
   macroLine: { borderRadius: 2, height: 3, width: 24 },
-  macroValue: { ...typography.label, color: colors.text, fontSize: 15, fontVariant: ["tabular-nums"] },
+  macroValue: { ...typography.bodyStrong, color: colors.text, fontVariant: ["tabular-nums"] },
   macroLabel: { ...typography.micro, color: colors.mutedMid },
   amountCard: { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.lg, borderWidth: 1, gap: 12, padding: space.lg },
   amountLabel: { ...typography.label, color: colors.mutedMid },
@@ -226,7 +228,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
   },
   presetActive: { backgroundColor: colors.accentA, borderColor: colors.accent },
-  presetPressed: { opacity: 0.6 },
   presetText: { ...typography.label, color: colors.mutedMid },
   presetTextActive: { color: colors.accent },
 });
